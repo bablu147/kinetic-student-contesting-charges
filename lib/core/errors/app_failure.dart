@@ -28,3 +28,15 @@ final class InvalidContestReason extends AppFailure {
   const InvalidContestReason()
     : super('A contest reason must contain at least 10 characters.');
 }
+
+final class ChargeNotFoundFailure extends AppFailure {
+  ChargeNotFoundFailure(this.chargeId)
+    : super('No charge exists with id $chargeId.');
+
+  final String chargeId;
+}
+
+final class SimulatedNetworkFailure extends AppFailure {
+  const SimulatedNetworkFailure()
+    : super('The simulated service is temporarily unavailable.');
+}

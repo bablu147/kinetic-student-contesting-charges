@@ -1,0 +1,155 @@
+{
+  "bookings": [
+    {
+      "id": "booking-001",
+      "propertyCode": "OVA111",
+      "propertyName": "Oceanview - Apartment 2",
+      "room": "Ensuite",
+      "startsOn": "2026-09-01T00:00:00.000Z",
+      "endsOn": "2027-06-30T00:00:00.000Z"
+    },
+    {
+      "id": "booking-002",
+      "propertyCode": "OVAK1",
+      "propertyName": "Oceanview - Apartment 1",
+      "room": "Studio",
+      "startsOn": "2025-09-01T00:00:00.000Z",
+      "endsOn": "2026-06-30T00:00:00.000Z"
+    }
+  ],
+  "inventoryReports": [
+    {
+      "id": "inventory-001",
+      "bookingId": "booking-001",
+      "title": "My Inventory",
+      "completedOn": "2026-08-02T00:00:00.000Z"
+    }
+  ],
+  "inspections": [
+    {
+      "id": "inspection-001",
+      "bookingId": "booking-001",
+      "type": "preArrival",
+      "inspectedOn": "2026-07-25T00:00:00.000Z",
+      "generalNotes": [
+        {
+          "notedOn": "2026-07-25T00:00:00.000Z",
+          "text": "This room needs to be cleaned. We will re-inspect it in one week."
+        }
+      ],
+      "itemActions": [
+        {
+          "id": "action-001",
+          "item": "Wardrobe",
+          "notes": "Doors are hanging off.",
+          "location": "Oceanview > Apartment 2 > OVA111",
+          "evidenceAssetPath": "assets/images/wardrobe_1.webp",
+          "chargeId": "charge-001"
+        }
+      ],
+      "itemUpdates": [
+        {
+          "id": "update-001",
+          "item": "Bed",
+          "conditionNote": "No visible signs of damage."
+        },
+        {
+          "id": "update-002",
+          "item": "Lamp",
+          "conditionNote": "Slight wear and tear."
+        }
+      ]
+    },
+    {
+      "id": "inspection-002",
+      "bookingId": "booking-002",
+      "type": "postArrival",
+      "inspectedOn": "2026-05-28T00:00:00.000Z",
+      "generalNotes": [],
+      "itemActions": [],
+      "itemUpdates": [
+        {
+          "id": "update-003",
+          "item": "Desk",
+          "conditionNote": "Good condition."
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TCK57",
+      "bookingId": "booking-001",
+      "category": "Wardrobe",
+      "notes": "Doors are hanging off.",
+      "location": "Oceanview > Apartment 2 > OVA111",
+      "raisedOn": "2026-08-01T00:00:00.000Z",
+      "status": "newTask"
+    },
+    {
+      "id": "TCK58",
+      "bookingId": "booking-001",
+      "category": "Cabinets",
+      "notes": "Kitchen cabinet hinge is loose.",
+      "location": "Oceanview > Apartment 2 > OVA111",
+      "raisedOn": "2026-08-03T00:00:00.000Z",
+      "status": "inProgress"
+    }
+  ],
+  "charges": [
+    {
+      "id": "charge-001",
+      "bookingId": "booking-001",
+      "inspectionId": "inspection-001",
+      "type": "replace",
+      "item": "Wardrobe",
+      "notes": "Doors are hanging off.",
+      "amountMinor": 2500,
+      "currencyCode": "GBP",
+      "evidenceAssetPaths": [
+        "assets/images/wardrobe_1.webp",
+        "assets/images/wardrobe_2.webp"
+      ],
+      "raisedAt": "2026-07-25T00:00:00.000Z",
+      "gracePeriodDays": 30,
+      "status": "outstanding",
+      "transitionedAt": null,
+      "transitionSource": null,
+      "contestReason": null
+    },
+    {
+      "id": "charge-002",
+      "bookingId": "booking-002",
+      "inspectionId": "inspection-002",
+      "type": "clean",
+      "item": "Carpet",
+      "notes": "Deep clean required.",
+      "amountMinor": 4000,
+      "currencyCode": "GBP",
+      "evidenceAssetPaths": [],
+      "raisedAt": "2026-06-01T00:00:00.000Z",
+      "gracePeriodDays": 30,
+      "status": "resolvedPaid",
+      "transitionedAt": "2026-06-15T00:00:00.000Z",
+      "transitionSource": "operator",
+      "contestReason": null
+    },
+    {
+      "id": "charge-003",
+      "bookingId": "booking-002",
+      "inspectionId": "inspection-002",
+      "type": "repair",
+      "item": "Desk chair",
+      "notes": "Broken wheel.",
+      "amountMinor": 3000,
+      "currencyCode": "GBP",
+      "evidenceAssetPaths": [],
+      "raisedAt": "2026-07-02T00:00:00.000Z",
+      "gracePeriodDays": 30,
+      "status": "resolvedPaid",
+      "transitionedAt": "2026-07-20T00:00:00.000Z",
+      "transitionSource": "operator",
+      "contestReason": null
+    }
+  ]
+}
