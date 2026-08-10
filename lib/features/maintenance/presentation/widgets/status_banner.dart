@@ -99,7 +99,7 @@ class StatusBanner extends StatelessWidget {
       ChargeStatus.accepted => _BannerContent(
         title: localizations.acceptedBannerTitle,
         body: localizations.acceptedBannerBody,
-        action: localizations.payAction,
+        action: localizations.viewAction,
         icon: Icons.check_circle_outline_rounded,
       ),
       ChargeStatus.contested => _BannerContent(

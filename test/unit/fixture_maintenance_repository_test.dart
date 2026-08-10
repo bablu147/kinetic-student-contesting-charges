@@ -88,6 +88,58 @@ void main() {
       },
     );
 
+    for (final scenario in <String, DateTime>{
+      'exactly at': DateTime.utc(2026, 8, 24),
+      'after': DateTime.utc(2026, 8, 24, 0, 0, 1),
+    }.entries) {
+      test('rejects a contest ${scenario.key} the deadline and persists the '
+          'deadline transition', () async {
+        final store = MemoryChargeActionStore();
+        final clock = MutableClock(DateTime.utc(2026, 8, 23, 23, 59, 59));
+        final repository = buildRepository(store: store, clock: clock);
+        await repository.load();
+        final published = <MaintenanceSnapshot>[];
+        final subscription = repository.watchSnapshot().listen(published.add);
+        await Future<void>.delayed(Duration.zero);
+
+        clock.value = scenario.value;
+        await expectLater(
+          repository.contestCharge(
+            'charge-001',
+            'The wardrobe was damaged before my arrival.',
+          ),
+          throwsA(
+            isA<InvalidChargeTransition>()
+                .having(
+                  (failure) => failure.from,
+                  'source state',
+                  ChargeStatus.accepted,
+                )
+                .having(
+                  (failure) => failure.attemptedAction,
+                  'attempted action',
+                  'contest',
+                ),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        final stored = await store.read('charge-001');
+        expect(stored?.status, ChargeStatus.accepted);
+        expect(stored?.transitionSource, TransitionSource.deadline);
+        expect(stored?.transitionedAt, scenario.value);
+        expect(
+          published.last.findChargeById('charge-001')?.status,
+          ChargeStatus.accepted,
+        );
+        expect(
+          published.last.findChargeById('charge-001')?.transitionSource,
+          TransitionSource.deadline,
+        );
+        await subscription.cancel();
+      });
+    }
+
     test('persists a contest and publishes one updated snapshot', () async {
       final store = MemoryChargeActionStore();
       final repository = buildRepository(store: store);
@@ -295,6 +347,15 @@ final class MemoryFixtureLoader implements MaintenanceFixtureLoader {
 
   @override
   Future<MaintenanceSnapshot> load() async => snapshot;
+}
+
+final class MutableClock implements AppClock {
+  MutableClock(this.value);
+
+  DateTime value;
+
+  @override
+  DateTime now() => value;
 }
 
 final class MemoryChargeActionStore implements ChargeActionStore {

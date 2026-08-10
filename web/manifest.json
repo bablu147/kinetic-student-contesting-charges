@@ -1,11 +1,11 @@
 {
-    "name": "kinetic_charges",
-    "short_name": "kinetic_charges",
+    "name": "Kinetic Student",
+    "short_name": "Kinetic Student",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Review and contest accommodation maintenance charges.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

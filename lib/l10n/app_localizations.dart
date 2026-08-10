@@ -586,6 +586,24 @@ abstract class AppLocalizations {
   /// **'Accept or contest this charge by {deadline}. After that date it will be accepted automatically.'**
   String chargeDeadlineBody(String deadline);
 
+  /// No description provided for @acceptedChargeDetailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This charge is accepted. It has been added to your statement.'**
+  String get acceptedChargeDetailBody;
+
+  /// No description provided for @contestedChargeDetailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contest has been submitted. The accommodation team will review it and contact you.'**
+  String get contestedChargeDetailBody;
+
+  /// No description provided for @resolvedPaidChargeDetailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This charge has been resolved and paid. No further action is required.'**
+  String get resolvedPaidChargeDetailBody;
+
   /// No description provided for @contestAction.
   ///
   /// In en, this message translates to:
@@ -645,6 +663,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Evidence image {position} of {total}'**
   String evidenceImageSemantics(int position, int total);
+
+  /// No description provided for @evidenceImageUnavailableSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence image {position} of {total} is unavailable'**
+  String evidenceImageUnavailableSemantics(int position, int total);
+
+  /// No description provided for @inspectionEvidenceUnavailableSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence for {item} is unavailable'**
+  String inspectionEvidenceUnavailableSemantics(String item);
+
+  /// No description provided for @inspectionEvidenceMissingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'No evidence image was provided for {item}'**
+  String inspectionEvidenceMissingSemantics(String item);
 
   /// No description provided for @closeEvidenceViewerSemantics.
   ///

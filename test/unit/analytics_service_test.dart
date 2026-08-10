@@ -60,7 +60,9 @@ void main() {
         chargeId: 'charge-001',
         analytics: analytics,
         clock: FixedClock(DateTime.utc(2026, 8, 10, 12)),
-      )..reasonChanged('The damage predates my booking.');
+      );
+      await cubit.load();
+      cubit.reasonChanged('The damage predates my booking.');
 
       await cubit.submit();
       repository.commandFailure = false;

@@ -212,25 +212,43 @@ class InspectionActionCard extends StatelessWidget {
                 semanticLabel: localizations.inspectionEvidenceSemantics(
                   action.item,
                 ),
-                errorBuilder: (context, error, stackTrace) => Container(
-                  width: 88,
-                  height: 88,
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  alignment: Alignment.center,
-                  child: const Icon(Icons.broken_image_outlined),
+                errorBuilder: (context, error, stackTrace) => Semantics(
+                  container: true,
+                  image: true,
+                  label: localizations.inspectionEvidenceUnavailableSemantics(
+                    action.item,
+                  ),
+                  excludeSemantics: true,
+                  child: Container(
+                    width: 88,
+                    height: 88,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
+                    alignment: Alignment.center,
+                    child: const Icon(Icons.broken_image_outlined),
+                  ),
                 ),
               ),
             )
           else
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(AppTokens.radius12),
+            Semantics(
+              container: true,
+              image: true,
+              label: localizations.inspectionEvidenceMissingSemantics(
+                action.item,
               ),
-              alignment: Alignment.center,
-              child: const Icon(Icons.build_outlined),
+              excludeSemantics: true,
+              child: Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(AppTokens.radius12),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.build_outlined),
+              ),
             ),
           const SizedBox(width: AppTokens.space12),
           Expanded(

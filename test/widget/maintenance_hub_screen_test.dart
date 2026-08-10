@@ -28,7 +28,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('renders accepted confirmation and payment status', (
+  testWidgets('renders accepted confirmation with an honest View action', (
     tester,
   ) async {
     final base = buildTestSnapshot();
@@ -49,7 +49,8 @@ void main() {
 
     expect(find.text('Accepted'), findsOneWidget);
     expect(find.textContaining('statement to pay'), findsOneWidget);
-    expect(find.text('Pay'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'View'), findsOneWidget);
+    expect(find.text('Pay'), findsNothing);
   });
 
   testWidgets('renders contested confirmation and saved reason', (

@@ -113,7 +113,7 @@ The browser suite requires a ChromeDriver compatible with the installed Chrome a
 | Goldens | Mobile, desktop, and dark status components |
 | Browser integration | Contest plus restart persistence, and accept flow in real Chrome |
 
-GitHub Actions enforces formatting, static analysis, the full test suite, Web release build, and Android debug APK build. The latest local verification runs 62 automated unit/widget/golden checks plus two browser journeys.
+GitHub Actions enforces formatting, static analysis, the full test suite, Web release build, and Android debug APK build. Local verification runs the automated unit/widget/golden checks plus two browser journeys.
 
 ## Brief interpretations
 
@@ -136,7 +136,7 @@ GitHub Actions enforces formatting, static analysis, the full test suite, Web re
 
 Codex was used openly as an engineering accelerator for requirement mapping, design alternatives, bounded implementation, test scaffolding, debugging support, and QA. Bablu Gupta retained ownership of the product interpretation, layered architecture, charge-lifecycle invariants, review decisions, and final verification.
 
-The safety-critical charge workflow is deterministic Dart: no AI model runs inside the app or decides whether a charge is accepted or contested. Legal transitions, deadline handling, validation, and typed failures live in the domain layer and are checked by unit, widget, golden, browser, and device-level evidence.
+The safety-critical charge workflow is deterministic Dart: no AI model runs inside the app or decides whether a charge is accepted or contested. Legal transitions, deadline handling, validation, and typed failures live in the domain layer and are checked by unit, widget, golden, and browser evidence. A manual physical-device launch was also observed during the session; it is not a durable CI artifact.
 
 The optional [AI-assisted engineering evidence](docs/ai-assisted-engineering.md) records the collaboration contract, human decisions, safety case, limitations, original image prompts, and clearly labelled estimates of time and token use. Exact historical token metering was unavailable, so the document avoids false precision.
 

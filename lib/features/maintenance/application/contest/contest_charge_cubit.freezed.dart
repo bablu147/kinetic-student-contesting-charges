@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ContestChargeState {
 
- SubmissionStatus get status; String get reason; Charge? get charge; AppFailure? get failure;
+ ContestChargeLoadStatus get loadStatus; SubmissionStatus get status; String get reason; Charge? get charge; AppFailure? get failure;
 /// Create a copy of ContestChargeState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ContestChargeStateCopyWith<ContestChargeState> get copyWith => _$ContestChargeS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContestChargeState&&(identical(other.status, status) || other.status == status)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.charge, charge) || other.charge == charge)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContestChargeState&&(identical(other.loadStatus, loadStatus) || other.loadStatus == loadStatus)&&(identical(other.status, status) || other.status == status)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.charge, charge) || other.charge == charge)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,reason,charge,failure);
+int get hashCode => Object.hash(runtimeType,loadStatus,status,reason,charge,failure);
 
 @override
 String toString() {
-  return 'ContestChargeState(status: $status, reason: $reason, charge: $charge, failure: $failure)';
+  return 'ContestChargeState(loadStatus: $loadStatus, status: $status, reason: $reason, charge: $charge, failure: $failure)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ContestChargeStateCopyWith<$Res>  {
   factory $ContestChargeStateCopyWith(ContestChargeState value, $Res Function(ContestChargeState) _then) = _$ContestChargeStateCopyWithImpl;
 @useResult
 $Res call({
- SubmissionStatus status, String reason, Charge? charge, AppFailure? failure
+ ContestChargeLoadStatus loadStatus, SubmissionStatus status, String reason, Charge? charge, AppFailure? failure
 });
 
 
@@ -62,9 +62,10 @@ class _$ContestChargeStateCopyWithImpl<$Res>
 
 /// Create a copy of ContestChargeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? reason = null,Object? charge = freezed,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? loadStatus = null,Object? status = null,Object? reason = null,Object? charge = freezed,Object? failure = freezed,}) {
   return _then(_self.copyWith(
-status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+loadStatus: null == loadStatus ? _self.loadStatus : loadStatus // ignore: cast_nullable_to_non_nullable
+as ContestChargeLoadStatus,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SubmissionStatus,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as String,charge: freezed == charge ? _self.charge : charge // ignore: cast_nullable_to_non_nullable
 as Charge?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
@@ -165,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SubmissionStatus status,  String reason,  Charge? charge,  AppFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ContestChargeLoadStatus loadStatus,  SubmissionStatus status,  String reason,  Charge? charge,  AppFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ContestChargeState() when $default != null:
-return $default(_that.status,_that.reason,_that.charge,_that.failure);case _:
+return $default(_that.loadStatus,_that.status,_that.reason,_that.charge,_that.failure);case _:
   return orElse();
 
 }
@@ -186,10 +187,10 @@ return $default(_that.status,_that.reason,_that.charge,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SubmissionStatus status,  String reason,  Charge? charge,  AppFailure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ContestChargeLoadStatus loadStatus,  SubmissionStatus status,  String reason,  Charge? charge,  AppFailure? failure)  $default,) {final _that = this;
 switch (_that) {
 case _ContestChargeState():
-return $default(_that.status,_that.reason,_that.charge,_that.failure);case _:
+return $default(_that.loadStatus,_that.status,_that.reason,_that.charge,_that.failure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +207,10 @@ return $default(_that.status,_that.reason,_that.charge,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SubmissionStatus status,  String reason,  Charge? charge,  AppFailure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ContestChargeLoadStatus loadStatus,  SubmissionStatus status,  String reason,  Charge? charge,  AppFailure? failure)?  $default,) {final _that = this;
 switch (_that) {
 case _ContestChargeState() when $default != null:
-return $default(_that.status,_that.reason,_that.charge,_that.failure);case _:
+return $default(_that.loadStatus,_that.status,_that.reason,_that.charge,_that.failure);case _:
   return null;
 
 }
@@ -221,9 +222,10 @@ return $default(_that.status,_that.reason,_that.charge,_that.failure);case _:
 
 
 class _ContestChargeState extends ContestChargeState {
-  const _ContestChargeState({this.status = SubmissionStatus.initial, this.reason = '', this.charge, this.failure}): super._();
+  const _ContestChargeState({this.loadStatus = ContestChargeLoadStatus.initial, this.status = SubmissionStatus.initial, this.reason = '', this.charge, this.failure}): super._();
 
 
+@override@JsonKey() final  ContestChargeLoadStatus loadStatus;
 @override@JsonKey() final  SubmissionStatus status;
 @override@JsonKey() final  String reason;
 @override final  Charge? charge;
@@ -239,16 +241,16 @@ _$ContestChargeStateCopyWith<_ContestChargeState> get copyWith => __$ContestChar
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContestChargeState&&(identical(other.status, status) || other.status == status)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.charge, charge) || other.charge == charge)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContestChargeState&&(identical(other.loadStatus, loadStatus) || other.loadStatus == loadStatus)&&(identical(other.status, status) || other.status == status)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.charge, charge) || other.charge == charge)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,reason,charge,failure);
+int get hashCode => Object.hash(runtimeType,loadStatus,status,reason,charge,failure);
 
 @override
 String toString() {
-  return 'ContestChargeState(status: $status, reason: $reason, charge: $charge, failure: $failure)';
+  return 'ContestChargeState(loadStatus: $loadStatus, status: $status, reason: $reason, charge: $charge, failure: $failure)';
 }
 
 
@@ -259,7 +261,7 @@ abstract mixin class _$ContestChargeStateCopyWith<$Res> implements $ContestCharg
   factory _$ContestChargeStateCopyWith(_ContestChargeState value, $Res Function(_ContestChargeState) _then) = __$ContestChargeStateCopyWithImpl;
 @override @useResult
 $Res call({
- SubmissionStatus status, String reason, Charge? charge, AppFailure? failure
+ ContestChargeLoadStatus loadStatus, SubmissionStatus status, String reason, Charge? charge, AppFailure? failure
 });
 
 
@@ -276,9 +278,10 @@ class __$ContestChargeStateCopyWithImpl<$Res>
 
 /// Create a copy of ContestChargeState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? reason = null,Object? charge = freezed,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? loadStatus = null,Object? status = null,Object? reason = null,Object? charge = freezed,Object? failure = freezed,}) {
   return _then(_ContestChargeState(
-status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+loadStatus: null == loadStatus ? _self.loadStatus : loadStatus // ignore: cast_nullable_to_non_nullable
+as ContestChargeLoadStatus,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SubmissionStatus,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as String,charge: freezed == charge ? _self.charge : charge // ignore: cast_nullable_to_non_nullable
 as Charge?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable

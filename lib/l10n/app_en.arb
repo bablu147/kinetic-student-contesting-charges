@@ -144,6 +144,9 @@
       "deadline": {"type": "String"}
     }
   },
+  "acceptedChargeDetailBody": "This charge is accepted. It has been added to your statement.",
+  "contestedChargeDetailBody": "Your contest has been submitted. The accommodation team will review it and contact you.",
+  "resolvedPaidChargeDetailBody": "This charge has been resolved and paid. No further action is required.",
   "contestAction": "Contest",
   "acceptAction": "Accept",
   "acceptChargeDialogTitle": "Accept this charge?",
@@ -164,6 +167,25 @@
     "placeholders": {
       "position": {"type": "int"},
       "total": {"type": "int"}
+    }
+  },
+  "evidenceImageUnavailableSemantics": "Evidence image {position} of {total} is unavailable",
+  "@evidenceImageUnavailableSemantics": {
+    "placeholders": {
+      "position": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "inspectionEvidenceUnavailableSemantics": "Evidence for {item} is unavailable",
+  "@inspectionEvidenceUnavailableSemantics": {
+    "placeholders": {
+      "item": {"type": "String"}
+    }
+  },
+  "inspectionEvidenceMissingSemantics": "No evidence image was provided for {item}",
+  "@inspectionEvidenceMissingSemantics": {
+    "placeholders": {
+      "item": {"type": "String"}
     }
   },
   "closeEvidenceViewerSemantics": "Close evidence viewer",

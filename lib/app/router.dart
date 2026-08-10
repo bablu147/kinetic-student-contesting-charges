@@ -49,7 +49,7 @@ GoRouter createAppRouter({
                 chargeId: state.pathParameters['chargeId']!,
                 analytics: analytics,
                 clock: clock,
-              ),
+              )..load(),
               child: ContestChargeScreen(
                 chargeId: state.pathParameters['chargeId']!,
               ),

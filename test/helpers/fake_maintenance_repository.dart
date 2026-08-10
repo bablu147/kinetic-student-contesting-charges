@@ -15,10 +15,13 @@ final class FakeMaintenanceRepository implements MaintenanceRepository {
     MaintenanceSnapshot? snapshot,
     this.loadFailure = false,
     this.commandFailure = false,
+    this.contestCommandGate,
   }) : _snapshot = snapshot ?? buildTestSnapshot();
 
   final bool loadFailure;
   bool commandFailure;
+  final Completer<void>? contestCommandGate;
+  Object? nextLoadError;
   int acceptCommandCount = 0;
   int contestCommandCount = 0;
   String? lastContestReason;
@@ -37,6 +40,9 @@ final class FakeMaintenanceRepository implements MaintenanceRepository {
 
   @override
   Future<MaintenanceSnapshot> load() async {
+    final error = nextLoadError;
+    nextLoadError = null;
+    if (error != null) throw error;
     if (loadFailure) throw const SimulatedNetworkFailure();
     return _snapshot;
   }
@@ -65,6 +71,7 @@ final class FakeMaintenanceRepository implements MaintenanceRepository {
   Future<Charge> contestCharge(String chargeId, String reason) async {
     contestCommandCount += 1;
     lastContestReason = reason;
+    await contestCommandGate?.future;
     if (commandFailure) throw const SimulatedNetworkFailure();
     final updated = _lifecycle.contest(
       await getCharge(chargeId),

@@ -75,6 +75,12 @@ class _ChargeContent extends StatelessWidget {
       locale: locale,
     ).format(charge.amountMinor / 100);
     final deadline = DateFormat.yMMMd(locale).format(charge.deadline.toLocal());
+    final statusMessage = switch (charge.status) {
+      ChargeStatus.outstanding => localizations.chargeDeadlineBody(deadline),
+      ChargeStatus.accepted => localizations.acceptedChargeDetailBody,
+      ChargeStatus.contested => localizations.contestedChargeDetailBody,
+      ChargeStatus.resolvedPaid => localizations.resolvedPaidChargeDetailBody,
+    };
     final details = _DetailsPanel(charge: charge, amount: amount);
     final evidence = _EvidencePanel(charge: charge);
     final actions = _DecisionActions(
@@ -90,7 +96,7 @@ class _ChargeContent extends StatelessWidget {
             _FailureBanner(message: localizations.chargeAcceptanceFailure),
             const SizedBox(height: AppTokens.space16),
           ],
-          _DeadlineBanner(message: localizations.chargeDeadlineBody(deadline)),
+          _ChargeStatusBanner(message: statusMessage, status: charge.status),
           const SizedBox(height: AppTokens.space24),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -332,16 +338,39 @@ class AcceptChargeDialog extends StatelessWidget {
   }
 }
 
-class _DeadlineBanner extends StatelessWidget {
-  const _DeadlineBanner({required this.message});
+class _ChargeStatusBanner extends StatelessWidget {
+  const _ChargeStatusBanner({required this.message, required this.status});
 
   final String message;
+  final ChargeStatus status;
 
   @override
   Widget build(BuildContext context) {
+    final (background, foreground, icon) = switch (status) {
+      ChargeStatus.outstanding => (
+        Theme.of(context).colorScheme.primaryContainer,
+        Theme.of(context).colorScheme.onPrimaryContainer,
+        Icons.event_available_outlined,
+      ),
+      ChargeStatus.accepted => (
+        Theme.of(context).colorScheme.secondaryContainer,
+        Theme.of(context).colorScheme.onSecondaryContainer,
+        Icons.check_circle_outline_rounded,
+      ),
+      ChargeStatus.contested => (
+        Theme.of(context).colorScheme.tertiaryContainer,
+        Theme.of(context).colorScheme.onTertiaryContainer,
+        Icons.rate_review_outlined,
+      ),
+      ChargeStatus.resolvedPaid => (
+        Theme.of(context).colorScheme.surfaceContainerHighest,
+        Theme.of(context).colorScheme.onSurfaceVariant,
+        Icons.verified_outlined,
+      ),
+    };
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer,
+        color: background,
         borderRadius: BorderRadius.circular(AppTokens.radius16),
       ),
       child: Padding(
@@ -349,18 +378,10 @@ class _DeadlineBanner extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              Icons.event_available_outlined,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
-            ),
+            Icon(icon, color: foreground),
             const SizedBox(width: AppTokens.space12),
             Expanded(
-              child: Text(
-                message,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
-                ),
-              ),
+              child: Text(message, style: TextStyle(color: foreground)),
             ),
           ],
         ),

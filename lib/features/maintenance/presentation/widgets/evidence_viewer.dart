@@ -82,6 +82,16 @@ class EvidenceRail extends StatelessWidget {
                       height: 132,
                       fit: BoxFit.cover,
                       excludeFromSemantics: true,
+                      errorBuilder: (context, error, stackTrace) =>
+                          _EvidenceUnavailable(
+                            label: localizations
+                                .evidenceImageUnavailableSemantics(
+                                  index + 1,
+                                  assetPaths.length,
+                                ),
+                            width: 160,
+                            height: 132,
+                          ),
                     ),
                   ),
                 ),
@@ -177,6 +187,16 @@ class _EvidenceViewerState extends State<EvidenceViewer> {
                       path,
                       fit: BoxFit.contain,
                       semanticLabel: imageLabel,
+                      errorBuilder: (context, error, stackTrace) =>
+                          _EvidenceUnavailable(
+                            label: localizations
+                                .evidenceImageUnavailableSemantics(
+                                  _index + 1,
+                                  widget.assetPaths.length,
+                                ),
+                            width: 240,
+                            height: 180,
+                          ),
                     ),
                   ),
                 ),
@@ -235,6 +255,38 @@ class _EvidenceViewerState extends State<EvidenceViewer> {
     setState(
       () => _index =
           (_index - 1 + widget.assetPaths.length) % widget.assetPaths.length,
+    );
+  }
+}
+
+class _EvidenceUnavailable extends StatelessWidget {
+  const _EvidenceUnavailable({
+    required this.label,
+    required this.width,
+    required this.height,
+  });
+
+  final String label;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      image: true,
+      label: label,
+      excludeSemantics: true,
+      child: Container(
+        width: width,
+        height: height,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.broken_image_outlined,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 }

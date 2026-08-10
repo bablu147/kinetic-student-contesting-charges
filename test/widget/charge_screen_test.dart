@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetic_charges/features/maintenance/data/analytics/analytics_service.dart';
+import 'package:kinetic_charges/features/maintenance/domain/entities/charge.dart';
+import 'package:kinetic_charges/features/maintenance/presentation/widgets/evidence_viewer.dart';
 
 import '../helpers/fake_maintenance_repository.dart';
 import '../helpers/test_app.dart';
@@ -77,6 +79,52 @@ void main() {
     expect(find.bySemanticsLabel('Close evidence viewer'), findsNothing);
   });
 
+  testWidgets(
+    'labels unavailable evidence in the rail and full-screen viewer',
+    (tester) async {
+      final snapshot = buildTestSnapshot();
+      final charge = snapshot
+          .findChargeById('charge-001')!
+          .copyWith(
+            evidenceAssetPaths: const ['assets/images/missing-evidence.webp'],
+          );
+      final repository = FakeMaintenanceRepository(
+        snapshot: snapshot.copyWith(charges: [charge, snapshot.charges.last]),
+      );
+      addTearDown(repository.dispose);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          repository: repository,
+          initialLocation: '/charges/charge-001',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.bySemanticsLabel('Evidence image 1 of 1 is unavailable'),
+        findsOneWidget,
+      );
+
+      final evidence = find.bySemanticsLabel('View evidence image 1 of 1');
+      await tester.ensureVisible(evidence);
+      await tester.pumpAndSettle();
+      await tester.tap(evidence);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(EvidenceViewer),
+          matching: find.bySemanticsLabel(
+            'Evidence image 1 of 1 is unavailable',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Close evidence viewer'), findsOneWidget);
+    },
+  );
+
   testWidgets('opens the contest route', (tester) async {
     final repository = FakeMaintenanceRepository();
     addTearDown(repository.dispose);
@@ -148,4 +196,62 @@ void main() {
     expect(find.byKey(const Key('charge-desktop-content')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final scenario in <({ChargeStatus status, String message})>[
+    (
+      status: ChargeStatus.accepted,
+      message: 'This charge is accepted. It has been added to your statement.',
+    ),
+    (
+      status: ChargeStatus.contested,
+      message:
+          'Your contest has been submitted. The accommodation team will '
+          'review it and contact you.',
+    ),
+    (
+      status: ChargeStatus.resolvedPaid,
+      message:
+          'This charge has been resolved and paid. No further action is '
+          'required.',
+    ),
+  ]) {
+    testWidgets(
+      'renders truthful read-only detail messaging for ${scenario.status.name}',
+      (tester) async {
+        final snapshot = buildTestSnapshot();
+        final charge = snapshot
+            .findChargeById('charge-001')!
+            .copyWith(
+              status: scenario.status,
+              transitionedAt: DateTime.utc(2026, 8, 10, 12),
+              transitionSource: scenario.status == ChargeStatus.resolvedPaid
+                  ? TransitionSource.operator
+                  : TransitionSource.student,
+              contestReason: scenario.status == ChargeStatus.contested
+                  ? 'The damage was present before my arrival.'
+                  : null,
+            );
+        final repository = FakeMaintenanceRepository(
+          snapshot: snapshot.copyWith(charges: [charge, snapshot.charges.last]),
+        );
+        addTearDown(repository.dispose);
+
+        await tester.pumpWidget(
+          buildTestApp(
+            repository: repository,
+            initialLocation: '/charges/charge-001',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(scenario.message), findsOneWidget);
+        expect(
+          find.textContaining('Accept or contest this charge'),
+          findsNothing,
+        );
+        expect(find.widgetWithText(OutlinedButton, 'Contest'), findsNothing);
+        expect(find.widgetWithText(FilledButton, 'Accept'), findsNothing);
+      },
+    );
+  }
 }

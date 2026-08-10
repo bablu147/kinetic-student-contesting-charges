@@ -103,9 +103,10 @@ final class FixtureMaintenanceRepository implements MaintenanceRepository {
   Future<Charge> acceptCharge(String chargeId) async {
     await _ensureLoaded();
     await _prepareCommand();
+    final now = _clock.now();
     final accepted = _lifecycle.accept(
-      _requireCharge(chargeId),
-      at: _clock.now(),
+      await _applyCommandDeadline(chargeId, now: now),
+      at: now,
       source: TransitionSource.student,
     );
     await _persist(accepted);
@@ -117,10 +118,11 @@ final class FixtureMaintenanceRepository implements MaintenanceRepository {
   Future<Charge> contestCharge(String chargeId, String reason) async {
     await _ensureLoaded();
     await _prepareCommand();
+    final now = _clock.now();
     final contested = _lifecycle.contest(
-      _requireCharge(chargeId),
+      await _applyCommandDeadline(chargeId, now: now),
       reason: reason,
-      at: _clock.now(),
+      at: now,
     );
     await _persist(contested);
     _replaceCharge(contested);
@@ -135,6 +137,19 @@ final class FixtureMaintenanceRepository implements MaintenanceRepository {
     final charge = _snapshot?.findChargeById(chargeId);
     if (charge == null) throw ChargeNotFoundFailure(chargeId);
     return charge;
+  }
+
+  Future<Charge> _applyCommandDeadline(
+    String chargeId, {
+    required DateTime now,
+  }) async {
+    final current = _requireCharge(chargeId);
+    final processed = _lifecycle.applyDeadline(current, now: now);
+    if (processed != current) {
+      await _persist(processed);
+      _replaceCharge(processed);
+    }
+    return processed;
   }
 
   Future<void> _prepareCommand() async {

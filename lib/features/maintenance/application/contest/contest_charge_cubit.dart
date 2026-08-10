@@ -11,11 +11,22 @@ part 'contest_charge_cubit.freezed.dart';
 
 enum SubmissionStatus { initial, editing, submitting, success, failure }
 
+enum ContestChargeLoadStatus {
+  initial,
+  loading,
+  eligible,
+  ineligible,
+  notFound,
+  failure,
+}
+
 @freezed
 abstract class ContestChargeState with _$ContestChargeState {
   const ContestChargeState._();
 
   const factory ContestChargeState({
+    @Default(ContestChargeLoadStatus.initial)
+    ContestChargeLoadStatus loadStatus,
     @Default(SubmissionStatus.initial) SubmissionStatus status,
     @Default('') String reason,
     Charge? charge,
@@ -23,13 +34,14 @@ abstract class ContestChargeState with _$ContestChargeState {
   }) = _ContestChargeState;
 
   bool get canSubmit =>
+      loadStatus == ContestChargeLoadStatus.eligible &&
       reason.trim().length >= ContestReasonValidator.minimumLength &&
       status != SubmissionStatus.submitting &&
       status != SubmissionStatus.success;
 
   bool get isOptimisticallyContested =>
-      status == SubmissionStatus.submitting ||
-      status == SubmissionStatus.success;
+      status == SubmissionStatus.submitting &&
+      charge?.status == ChargeStatus.contested;
 }
 
 final class ContestChargeCubit extends Cubit<ContestChargeState> {
@@ -48,6 +60,53 @@ final class ContestChargeCubit extends Cubit<ContestChargeState> {
   final ContestReasonValidator validator;
   final String chargeId;
 
+  Future<void> load() async {
+    emit(
+      state.copyWith(
+        loadStatus: ContestChargeLoadStatus.loading,
+        failure: null,
+      ),
+    );
+    try {
+      final snapshot = await _repository.load();
+      final charge = snapshot.findChargeById(chargeId);
+      if (charge == null) throw ChargeNotFoundFailure(chargeId);
+      final eligible =
+          charge.status == ChargeStatus.outstanding &&
+          clock.now().isBefore(charge.deadline);
+      emit(
+        state.copyWith(
+          loadStatus: eligible
+              ? ContestChargeLoadStatus.eligible
+              : ContestChargeLoadStatus.ineligible,
+          charge: charge,
+          failure: null,
+        ),
+      );
+    } on ChargeNotFoundFailure catch (failure) {
+      emit(
+        state.copyWith(
+          loadStatus: ContestChargeLoadStatus.notFound,
+          failure: failure,
+        ),
+      );
+    } on AppFailure catch (failure) {
+      emit(
+        state.copyWith(
+          loadStatus: ContestChargeLoadStatus.failure,
+          failure: failure,
+        ),
+      );
+    } on Object catch (error) {
+      emit(
+        state.copyWith(
+          loadStatus: ContestChargeLoadStatus.failure,
+          failure: UnexpectedFailure(error),
+        ),
+      );
+    }
+  }
+
   void reasonChanged(String reason) {
     if (state.status == SubmissionStatus.submitting ||
         state.status == SubmissionStatus.success) {
@@ -64,15 +123,29 @@ final class ContestChargeCubit extends Cubit<ContestChargeState> {
 
   Future<void> submit() async {
     if (!validator.isValid(state.reason) || !state.canSubmit) return;
+    final original = state.charge!;
+    final trimmedReason = state.reason.trim();
     if (state.status == SubmissionStatus.failure) {
       await _track(
         AnalyticsEventType.retryRequested,
-        bookingId: state.charge?.bookingId,
+        bookingId: original.bookingId,
       );
     }
-    emit(state.copyWith(status: SubmissionStatus.submitting, failure: null));
+    final optimistic = original.copyWith(
+      status: ChargeStatus.contested,
+      contestReason: trimmedReason,
+      transitionedAt: clock.now(),
+      transitionSource: TransitionSource.student,
+    );
+    emit(
+      state.copyWith(
+        status: SubmissionStatus.submitting,
+        charge: optimistic,
+        failure: null,
+      ),
+    );
     try {
-      final charge = await _repository.contestCharge(chargeId, state.reason);
+      final charge = await _repository.contestCharge(chargeId, trimmedReason);
       await _track(
         AnalyticsEventType.chargeContested,
         bookingId: charge.bookingId,
@@ -86,11 +159,18 @@ final class ContestChargeCubit extends Cubit<ContestChargeState> {
         ),
       );
     } on AppFailure catch (failure) {
-      emit(state.copyWith(status: SubmissionStatus.failure, failure: failure));
+      emit(
+        state.copyWith(
+          status: SubmissionStatus.failure,
+          charge: original,
+          failure: failure,
+        ),
+      );
     } on Object catch (error) {
       emit(
         state.copyWith(
           status: SubmissionStatus.failure,
+          charge: original,
           failure: UnexpectedFailure(error),
         ),
       );

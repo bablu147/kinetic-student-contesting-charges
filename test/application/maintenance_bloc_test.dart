@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetic_charges/core/errors/app_failure.dart';
 import 'package:kinetic_charges/features/maintenance/application/maintenance/maintenance_bloc.dart';
 import 'package:kinetic_charges/features/maintenance/domain/entities/charge.dart';
 
@@ -109,6 +110,27 @@ void main() {
           announced.snapshot?.findChargeById('charge-001')?.status,
           ChargeStatus.accepted,
         );
+        await bloc.close();
+      },
+    );
+
+    test(
+      'wraps an unexpected refresh exception as a recoverable failure',
+      () async {
+        final bloc = MaintenanceBloc(repository)
+          ..add(const MaintenanceStarted());
+        await bloc.stream.firstWhere(
+          (state) => state.status == ViewStatus.success,
+        );
+        repository.nextLoadError = StateError('Malformed persisted action');
+
+        bloc.add(const MaintenanceRefreshRequested());
+
+        final failed = await bloc.stream.firstWhere(
+          (state) => state.status == ViewStatus.failure,
+        );
+        expect(failed.failure, isA<UnexpectedFailure>());
+        expect(failed.snapshot, isNotNull);
         await bloc.close();
       },
     );

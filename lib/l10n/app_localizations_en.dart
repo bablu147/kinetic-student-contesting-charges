@@ -284,6 +284,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get acceptedChargeDetailBody =>
+      'This charge is accepted. It has been added to your statement.';
+
+  @override
+  String get contestedChargeDetailBody =>
+      'Your contest has been submitted. The accommodation team will review it and contact you.';
+
+  @override
+  String get resolvedPaidChargeDetailBody =>
+      'This charge has been resolved and paid. No further action is required.';
+
+  @override
   String get contestAction => 'Contest';
 
   @override
@@ -317,6 +329,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String evidenceImageSemantics(int position, int total) {
     return 'Evidence image $position of $total';
+  }
+
+  @override
+  String evidenceImageUnavailableSemantics(int position, int total) {
+    return 'Evidence image $position of $total is unavailable';
+  }
+
+  @override
+  String inspectionEvidenceUnavailableSemantics(String item) {
+    return 'Evidence for $item is unavailable';
+  }
+
+  @override
+  String inspectionEvidenceMissingSemantics(String item) {
+    return 'No evidence image was provided for $item';
   }
 
   @override

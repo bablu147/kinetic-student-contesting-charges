@@ -114,6 +114,13 @@ final class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
       _applySnapshot(snapshot, emit);
     } on AppFailure catch (failure) {
       emit(state.copyWith(status: ViewStatus.failure, failure: failure));
+    } on Object catch (error) {
+      emit(
+        state.copyWith(
+          status: ViewStatus.failure,
+          failure: UnexpectedFailure(error),
+        ),
+      );
     }
   }
 

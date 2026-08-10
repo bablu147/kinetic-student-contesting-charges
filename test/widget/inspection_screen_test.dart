@@ -72,6 +72,52 @@ void main() {
     expect(find.text('Wardrobe'), findsOneWidget);
   });
 
+  testWidgets('labels broken and missing inspection evidence placeholders', (
+    tester,
+  ) async {
+    final snapshot = buildTestSnapshot();
+    final inspection = snapshot.inspections.first;
+    final action = inspection.itemActions.first;
+    final repository = FakeMaintenanceRepository(
+      snapshot: snapshot.copyWith(
+        inspections: [
+          inspection.copyWith(
+            itemActions: [
+              action.copyWith(
+                id: 'broken-evidence',
+                evidenceAssetPath: 'assets/images/missing-inspection.webp',
+              ),
+              action.copyWith(
+                id: 'missing-evidence',
+                item: 'Desk',
+                evidenceAssetPath: null,
+                chargeId: null,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    addTearDown(repository.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        repository: repository,
+        initialLocation: '/maintenance/inspections/inspection-001',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.bySemanticsLabel('Evidence for Wardrobe is unavailable'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('No evidence image was provided for Desk'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('renders a safe missing-inspection screen', (tester) async {
     final repository = FakeMaintenanceRepository();
     addTearDown(repository.dispose);
