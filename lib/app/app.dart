@@ -1,37 +1,77 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kinetic_charges/app/router.dart';
 import 'package:kinetic_charges/app/theme/app_theme.dart';
+import 'package:kinetic_charges/core/clock/app_clock.dart';
+import 'package:kinetic_charges/features/maintenance/application/maintenance/maintenance_bloc.dart';
+import 'package:kinetic_charges/features/maintenance/data/dto/maintenance_fixture_dto.dart';
+import 'package:kinetic_charges/features/maintenance/data/persistence/charge_action_store.dart';
+import 'package:kinetic_charges/features/maintenance/data/repositories/fixture_maintenance_repository.dart';
+import 'package:kinetic_charges/features/maintenance/domain/repositories/maintenance_repository.dart';
+import 'package:kinetic_charges/features/maintenance/domain/services/charge_lifecycle_service.dart';
 import 'package:kinetic_charges/l10n/app_localizations.dart';
 
-class KineticChargesApp extends StatelessWidget {
-  const KineticChargesApp({super.key});
+class KineticChargesApp extends StatefulWidget {
+  const KineticChargesApp({
+    super.key,
+    this.repository,
+    this.initialLocation = '/maintenance',
+    this.themeMode = ThemeMode.system,
+  });
+
+  final MaintenanceRepository? repository;
+  final String initialLocation;
+  final ThemeMode themeMode;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const _MaintenanceLanding(),
-    );
-  }
+  State<KineticChargesApp> createState() => _KineticChargesAppState();
 }
 
-class _MaintenanceLanding extends StatelessWidget {
-  const _MaintenanceLanding();
+class _KineticChargesAppState extends State<KineticChargesApp> {
+  late final MaintenanceRepository _repository;
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _repository =
+        widget.repository ??
+        FixtureMaintenanceRepository(
+          fixtureLoader: const AssetMaintenanceFixtureLoader(),
+          actionStore: const SharedPreferencesChargeActionStore(),
+          lifecycle: const ChargeLifecycleService(),
+          clock: const SystemClock(),
+          latency: const Duration(milliseconds: 320),
+        );
+    _router = createAppRouter(
+      repository: _repository,
+      initialLocation: widget.initialLocation,
+    );
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Text(
-            AppLocalizations.of(context)!.maintenanceHubTitle,
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
+    return RepositoryProvider<MaintenanceRepository>.value(
+      value: _repository,
+      child: BlocProvider(
+        create: (_) =>
+            MaintenanceBloc(_repository)..add(const MaintenanceStarted()),
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: widget.themeMode,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: _router,
         ),
       ),
     );

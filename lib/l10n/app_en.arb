@@ -1,5 +1,33 @@
 {
   "@@locale": "en",
   "appTitle": "Kinetic Student",
-  "maintenanceHubTitle": "Maintenance Hub"
+  "maintenanceHubTitle": "Maintenance Hub",
+  "homeNavigation": "Home",
+  "bookNavigation": "Book",
+  "maintenanceNavigation": "Maintenance",
+  "notificationsNavigation": "Notifications",
+  "outsideDemoMessage": "This area is outside the Contesting Charges demonstration.",
+  "backAction": "Back",
+  "noBookingLabel": "No booking selected",
+  "maintenanceLoadFailure": "Maintenance information could not be loaded. Try again.",
+  "inspectionTitle": "Inspection",
+  "inspectionNotFoundTitle": "Inspection not found",
+  "chargeNotFoundTitle": "Charge not found",
+  "notFoundBody": "This item may have moved or is no longer available.",
+  "backToMaintenanceAction": "Back to Maintenance",
+  "preArrivalLabel": "Pre-Arrival",
+  "postArrivalLabel": "Post-Arrival",
+  "inspectionScreenTitle": "{type} Inspection - {propertyCode} ({room})",
+  "@inspectionScreenTitle": {
+    "placeholders": {
+      "type": {"type": "String"},
+      "propertyCode": {"type": "String"},
+      "room": {"type": "String"}
+    }
+  },
+  "inspectionIntro": "Below are the actions and updates created as part of this inspection.",
+  "chargeTitle": "Charge",
+  "chargeLoadFailure": "Charge information could not be loaded. Try again.",
+  "contestChargeTitle": "Contest Charge",
+  "contestChargeInstruction": "Please explain in your own words why you wish to contest this charge."
 }

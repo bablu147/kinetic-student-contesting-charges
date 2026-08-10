@@ -105,6 +105,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Maintenance Hub'**
   String get maintenanceHubTitle;
+
+  /// No description provided for @homeNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeNavigation;
+
+  /// No description provided for @bookNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get bookNavigation;
+
+  /// No description provided for @maintenanceNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get maintenanceNavigation;
+
+  /// No description provided for @notificationsNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsNavigation;
+
+  /// No description provided for @outsideDemoMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This area is outside the Contesting Charges demonstration.'**
+  String get outsideDemoMessage;
+
+  /// No description provided for @backAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backAction;
+
+  /// No description provided for @noBookingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No booking selected'**
+  String get noBookingLabel;
+
+  /// No description provided for @maintenanceLoadFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance information could not be loaded. Try again.'**
+  String get maintenanceLoadFailure;
+
+  /// No description provided for @inspectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection'**
+  String get inspectionTitle;
+
+  /// No description provided for @inspectionNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection not found'**
+  String get inspectionNotFoundTitle;
+
+  /// No description provided for @chargeNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge not found'**
+  String get chargeNotFoundTitle;
+
+  /// No description provided for @notFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This item may have moved or is no longer available.'**
+  String get notFoundBody;
+
+  /// No description provided for @backToMaintenanceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Maintenance'**
+  String get backToMaintenanceAction;
+
+  /// No description provided for @preArrivalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-Arrival'**
+  String get preArrivalLabel;
+
+  /// No description provided for @postArrivalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-Arrival'**
+  String get postArrivalLabel;
+
+  /// No description provided for @inspectionScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} Inspection - {propertyCode} ({room})'**
+  String inspectionScreenTitle(String type, String propertyCode, String room);
+
+  /// No description provided for @inspectionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Below are the actions and updates created as part of this inspection.'**
+  String get inspectionIntro;
+
+  /// No description provided for @chargeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge'**
+  String get chargeTitle;
+
+  /// No description provided for @chargeLoadFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge information could not be loaded. Try again.'**
+  String get chargeLoadFailure;
+
+  /// No description provided for @contestChargeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contest Charge'**
+  String get contestChargeTitle;
+
+  /// No description provided for @contestChargeInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Please explain in your own words why you wish to contest this charge.'**
+  String get contestChargeInstruction;
 }
 
 class _AppLocalizationsDelegate
