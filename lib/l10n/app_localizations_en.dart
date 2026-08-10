@@ -334,4 +334,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get contestChargeInstruction =>
       'Please explain in your own words why you wish to contest this charge.';
+
+  @override
+  String get reasonLabel => 'Reason';
+
+  @override
+  String get reasonGuidance =>
+      'Use at least 10 characters and include any details that will help the accommodation team review your contest.';
+
+  @override
+  String get submitAction => 'Submit';
+
+  @override
+  String get contestSubmissionFailure =>
+      'We could not submit your contest. Your reason is saved.';
+
+  @override
+  String get submittingContestSemantics => 'Submitting contest';
 }

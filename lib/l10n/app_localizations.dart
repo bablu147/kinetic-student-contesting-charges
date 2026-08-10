@@ -675,6 +675,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please explain in your own words why you wish to contest this charge.'**
   String get contestChargeInstruction;
+
+  /// No description provided for @reasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reasonLabel;
+
+  /// No description provided for @reasonGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 10 characters and include any details that will help the accommodation team review your contest.'**
+  String get reasonGuidance;
+
+  /// No description provided for @submitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submitAction;
+
+  /// No description provided for @contestSubmissionFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not submit your contest. Your reason is saved.'**
+  String get contestSubmissionFailure;
+
+  /// No description provided for @submittingContestSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting contest'**
+  String get submittingContestSemantics;
 }
 
 class _AppLocalizationsDelegate

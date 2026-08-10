@@ -170,5 +170,10 @@
   "previousEvidenceAction": "Previous evidence image",
   "nextEvidenceAction": "Next evidence image",
   "contestChargeTitle": "Contest Charge",
-  "contestChargeInstruction": "Please explain in your own words why you wish to contest this charge."
+  "contestChargeInstruction": "Please explain in your own words why you wish to contest this charge.",
+  "reasonLabel": "Reason",
+  "reasonGuidance": "Use at least 10 characters and include any details that will help the accommodation team review your contest.",
+  "submitAction": "Submit",
+  "contestSubmissionFailure": "We could not submit your contest. Your reason is saved.",
+  "submittingContestSemantics": "Submitting contest"
 }
