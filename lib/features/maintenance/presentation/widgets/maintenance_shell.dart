@@ -22,6 +22,30 @@ class MaintenanceShell extends StatelessWidget {
     final localizations = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 120,
+        foregroundColor: Colors.white,
+        backgroundColor: AppTokens.navyDark,
+        surfaceTintColor: Colors.transparent,
+        flexibleSpace: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/property_header.webp',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              excludeFromSemantics: true,
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x55101A2E), Color(0xE6172744)],
+                ),
+              ),
+            ),
+          ],
+        ),
         leading: showBack
             ? IconButton(
                 tooltip: localizations.backAction,
@@ -31,7 +55,14 @@ class MaintenanceShell extends StatelessWidget {
                 icon: const Icon(Icons.arrow_back_rounded),
               )
             : null,
-        title: Text(title),
+        title: Text(
+          title,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            shadows: const [Shadow(color: Color(0x66000000), blurRadius: 8)],
+          ),
+        ),
       ),
       body: SafeArea(
         top: false,

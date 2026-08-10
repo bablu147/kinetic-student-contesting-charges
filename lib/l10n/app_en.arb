@@ -9,7 +9,90 @@
   "outsideDemoMessage": "This area is outside the Contesting Charges demonstration.",
   "backAction": "Back",
   "noBookingLabel": "No booking selected",
-  "maintenanceLoadFailure": "Maintenance information could not be loaded. Try again.",
+  "maintenanceLoadFailure": "Maintenance information could not be loaded.",
+  "tryAgainAction": "Try again",
+  "openTabLabel": "Open",
+  "historyTabLabel": "History",
+  "bookingLabel": "Booking",
+  "bookingDateRange": "{start} – {end} · {propertyCode}",
+  "@bookingDateRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"},
+      "propertyCode": {"type": "String"}
+    }
+  },
+  "inventorySectionTitle": "Inventory",
+  "inspectionsSectionTitle": "Inspections",
+  "openTasksSectionTitle": "Open Tasks",
+  "chargesSectionTitle": "Charges",
+  "raiseTaskAction": "Raise Task",
+  "viewAction": "View",
+  "payAction": "Pay",
+  "viewReportAction": "View report",
+  "outstandingStatus": "Outstanding",
+  "acceptedStatus": "Accepted",
+  "contestedStatus": "Contested",
+  "resolvedPaidStatus": "Resolved / Paid",
+  "outstandingBannerTitle": "Action required",
+  "outstandingBannerBody": "Review this charge by {deadline}. If you do nothing, it will be accepted automatically.",
+  "@outstandingBannerBody": {
+    "placeholders": {
+      "deadline": {"type": "String"}
+    }
+  },
+  "acceptedBannerTitle": "Charge accepted",
+  "acceptedBannerBody": "This charge has been added to your statement to pay.",
+  "contestedBannerTitle": "Contest submitted",
+  "contestedBannerBody": "The accommodation team will review your contest and contact you.",
+  "resolvedBannerTitle": "Payment complete",
+  "resolvedBannerBody": "This charge has been resolved and paid.",
+  "chargeSummarySemantics": "{status} charge for {item}, {amount}",
+  "@chargeSummarySemantics": {
+    "placeholders": {
+      "status": {"type": "String"},
+      "item": {"type": "String"},
+      "amount": {"type": "String"}
+    }
+  },
+  "replaceChargeType": "Replace",
+  "repairChargeType": "Repair",
+  "cleanChargeType": "Clean",
+  "contestReasonLabel": "Your reason",
+  "inventoryCompletedOn": "Completed {date}",
+  "@inventoryCompletedOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "inspectionSummary": "{type} inspection · {date}",
+  "@inspectionSummary": {
+    "placeholders": {
+      "type": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "taskReference": "Task {reference}",
+  "@taskReference": {
+    "placeholders": {
+      "reference": {"type": "String"}
+    }
+  },
+  "taskRaisedOn": "Raised {date}",
+  "@taskRaisedOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "newTaskStatus": "New",
+  "inProgressTaskStatus": "In progress",
+  "outstandingTaskStatus": "Outstanding",
+  "acceptedTaskStatus": "Accepted",
+  "noInventoryForBooking": "No inventory reports for this booking",
+  "noInspectionsForBooking": "No inspections for this booking",
+  "noOpenTasksForBooking": "No open tasks for this booking",
+  "noOpenChargesForBooking": "No open charges for this booking",
+  "noChargeHistoryForBooking": "No charge history for this booking",
   "inspectionTitle": "Inspection",
   "inspectionNotFoundTitle": "Inspection not found",
   "chargeNotFoundTitle": "Charge not found",

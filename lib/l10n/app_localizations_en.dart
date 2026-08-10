@@ -38,7 +38,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintenanceLoadFailure =>
-      'Maintenance information could not be loaded. Try again.';
+      'Maintenance information could not be loaded.';
+
+  @override
+  String get tryAgainAction => 'Try again';
+
+  @override
+  String get openTabLabel => 'Open';
+
+  @override
+  String get historyTabLabel => 'History';
+
+  @override
+  String get bookingLabel => 'Booking';
+
+  @override
+  String bookingDateRange(String start, String end, String propertyCode) {
+    return '$start – $end · $propertyCode';
+  }
+
+  @override
+  String get inventorySectionTitle => 'Inventory';
+
+  @override
+  String get inspectionsSectionTitle => 'Inspections';
+
+  @override
+  String get openTasksSectionTitle => 'Open Tasks';
+
+  @override
+  String get chargesSectionTitle => 'Charges';
+
+  @override
+  String get raiseTaskAction => 'Raise Task';
+
+  @override
+  String get viewAction => 'View';
+
+  @override
+  String get payAction => 'Pay';
+
+  @override
+  String get viewReportAction => 'View report';
+
+  @override
+  String get outstandingStatus => 'Outstanding';
+
+  @override
+  String get acceptedStatus => 'Accepted';
+
+  @override
+  String get contestedStatus => 'Contested';
+
+  @override
+  String get resolvedPaidStatus => 'Resolved / Paid';
+
+  @override
+  String get outstandingBannerTitle => 'Action required';
+
+  @override
+  String outstandingBannerBody(String deadline) {
+    return 'Review this charge by $deadline. If you do nothing, it will be accepted automatically.';
+  }
+
+  @override
+  String get acceptedBannerTitle => 'Charge accepted';
+
+  @override
+  String get acceptedBannerBody =>
+      'This charge has been added to your statement to pay.';
+
+  @override
+  String get contestedBannerTitle => 'Contest submitted';
+
+  @override
+  String get contestedBannerBody =>
+      'The accommodation team will review your contest and contact you.';
+
+  @override
+  String get resolvedBannerTitle => 'Payment complete';
+
+  @override
+  String get resolvedBannerBody => 'This charge has been resolved and paid.';
+
+  @override
+  String chargeSummarySemantics(String status, String item, String amount) {
+    return '$status charge for $item, $amount';
+  }
+
+  @override
+  String get replaceChargeType => 'Replace';
+
+  @override
+  String get repairChargeType => 'Repair';
+
+  @override
+  String get cleanChargeType => 'Clean';
+
+  @override
+  String get contestReasonLabel => 'Your reason';
+
+  @override
+  String inventoryCompletedOn(String date) {
+    return 'Completed $date';
+  }
+
+  @override
+  String inspectionSummary(String type, String date) {
+    return '$type inspection · $date';
+  }
+
+  @override
+  String taskReference(String reference) {
+    return 'Task $reference';
+  }
+
+  @override
+  String taskRaisedOn(String date) {
+    return 'Raised $date';
+  }
+
+  @override
+  String get newTaskStatus => 'New';
+
+  @override
+  String get inProgressTaskStatus => 'In progress';
+
+  @override
+  String get outstandingTaskStatus => 'Outstanding';
+
+  @override
+  String get acceptedTaskStatus => 'Accepted';
+
+  @override
+  String get noInventoryForBooking => 'No inventory reports for this booking';
+
+  @override
+  String get noInspectionsForBooking => 'No inspections for this booking';
+
+  @override
+  String get noOpenTasksForBooking => 'No open tasks for this booking';
+
+  @override
+  String get noOpenChargesForBooking => 'No open charges for this booking';
+
+  @override
+  String get noChargeHistoryForBooking => 'No charge history for this booking';
 
   @override
   String get inspectionTitle => 'Inspection';

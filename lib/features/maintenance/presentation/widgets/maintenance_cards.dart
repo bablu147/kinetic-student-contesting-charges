@@ -1,0 +1,220 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:kinetic_charges/app/theme/app_tokens.dart';
+import 'package:kinetic_charges/features/maintenance/domain/entities/inspection.dart';
+import 'package:kinetic_charges/features/maintenance/domain/entities/inventory_report.dart';
+import 'package:kinetic_charges/features/maintenance/domain/entities/maintenance_task.dart';
+import 'package:kinetic_charges/l10n/app_localizations.dart';
+
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({
+    required this.title,
+    this.actionLabel,
+    this.onAction,
+    super.key,
+  });
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        ),
+        if (actionLabel != null)
+          TextButton.icon(
+            onPressed: onAction,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(actionLabel!),
+          ),
+      ],
+    );
+  }
+}
+
+class InventoryCard extends StatelessWidget {
+  const InventoryCard({required this.report, required this.onTap, super.key});
+
+  final InventoryReport report;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    final date = _formatDate(context, report.completedOn);
+    return _LinkedCard(
+      icon: Icons.inventory_2_outlined,
+      title: report.title,
+      subtitle: localizations.inventoryCompletedOn(date),
+      onTap: onTap,
+    );
+  }
+}
+
+class InspectionCard extends StatelessWidget {
+  const InspectionCard({
+    required this.inspection,
+    required this.onTap,
+    super.key,
+  });
+
+  final Inspection inspection;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    final type = switch (inspection.type) {
+      InspectionType.preArrival => localizations.preArrivalLabel,
+      InspectionType.postArrival => localizations.postArrivalLabel,
+    };
+    return _LinkedCard(
+      icon: Icons.fact_check_outlined,
+      title: localizations.inspectionSummary(
+        type,
+        _formatDate(context, inspection.inspectedOn),
+      ),
+      subtitle: localizations.viewReportAction,
+      onTap: onTap,
+    );
+  }
+}
+
+class TaskCard extends StatelessWidget {
+  const TaskCard({required this.task, super.key});
+
+  final MaintenanceTask task;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    final status = switch (task.status) {
+      MaintenanceTaskStatus.newTask => localizations.newTaskStatus,
+      MaintenanceTaskStatus.inProgress => localizations.inProgressTaskStatus,
+      MaintenanceTaskStatus.outstanding => localizations.outstandingTaskStatus,
+      MaintenanceTaskStatus.accepted => localizations.acceptedTaskStatus,
+    };
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.space16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    localizations.taskReference(task.id),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.space8,
+                    vertical: AppTokens.space4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(status),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.space12),
+            Text(task.category, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppTokens.space4),
+            Text(task.notes),
+            const SizedBox(height: AppTokens.space8),
+            Text(
+              localizations.taskRaisedOn(_formatDate(context, task.raisedOn)),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LinkedCard extends StatelessWidget {
+  const _LinkedCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 76),
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.space16),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppTokens.radius12),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: AppTokens.space12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppTokens.space4),
+                      Text(
+                        subtitle,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppTokens.space8),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _formatDate(BuildContext context, DateTime date) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  return DateFormat.yMMMd(locale).format(date.toLocal());
+}

@@ -151,8 +151,266 @@ abstract class AppLocalizations {
   /// No description provided for @maintenanceLoadFailure.
   ///
   /// In en, this message translates to:
-  /// **'Maintenance information could not be loaded. Try again.'**
+  /// **'Maintenance information could not be loaded.'**
   String get maintenanceLoadFailure;
+
+  /// No description provided for @tryAgainAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgainAction;
+
+  /// No description provided for @openTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openTabLabel;
+
+  /// No description provided for @historyTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTabLabel;
+
+  /// No description provided for @bookingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get bookingLabel;
+
+  /// No description provided for @bookingDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end} · {propertyCode}'**
+  String bookingDateRange(String start, String end, String propertyCode);
+
+  /// No description provided for @inventorySectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get inventorySectionTitle;
+
+  /// No description provided for @inspectionsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspections'**
+  String get inspectionsSectionTitle;
+
+  /// No description provided for @openTasksSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Tasks'**
+  String get openTasksSectionTitle;
+
+  /// No description provided for @chargesSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Charges'**
+  String get chargesSectionTitle;
+
+  /// No description provided for @raiseTaskAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise Task'**
+  String get raiseTaskAction;
+
+  /// No description provided for @viewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewAction;
+
+  /// No description provided for @payAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get payAction;
+
+  /// No description provided for @viewReportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View report'**
+  String get viewReportAction;
+
+  /// No description provided for @outstandingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get outstandingStatus;
+
+  /// No description provided for @acceptedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get acceptedStatus;
+
+  /// No description provided for @contestedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Contested'**
+  String get contestedStatus;
+
+  /// No description provided for @resolvedPaidStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved / Paid'**
+  String get resolvedPaidStatus;
+
+  /// No description provided for @outstandingBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Action required'**
+  String get outstandingBannerTitle;
+
+  /// No description provided for @outstandingBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Review this charge by {deadline}. If you do nothing, it will be accepted automatically.'**
+  String outstandingBannerBody(String deadline);
+
+  /// No description provided for @acceptedBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge accepted'**
+  String get acceptedBannerTitle;
+
+  /// No description provided for @acceptedBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This charge has been added to your statement to pay.'**
+  String get acceptedBannerBody;
+
+  /// No description provided for @contestedBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contest submitted'**
+  String get contestedBannerTitle;
+
+  /// No description provided for @contestedBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The accommodation team will review your contest and contact you.'**
+  String get contestedBannerBody;
+
+  /// No description provided for @resolvedBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment complete'**
+  String get resolvedBannerTitle;
+
+  /// No description provided for @resolvedBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This charge has been resolved and paid.'**
+  String get resolvedBannerBody;
+
+  /// No description provided for @chargeSummarySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} charge for {item}, {amount}'**
+  String chargeSummarySemantics(String status, String item, String amount);
+
+  /// No description provided for @replaceChargeType.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceChargeType;
+
+  /// No description provided for @repairChargeType.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get repairChargeType;
+
+  /// No description provided for @cleanChargeType.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean'**
+  String get cleanChargeType;
+
+  /// No description provided for @contestReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reason'**
+  String get contestReasonLabel;
+
+  /// No description provided for @inventoryCompletedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed {date}'**
+  String inventoryCompletedOn(String date);
+
+  /// No description provided for @inspectionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} inspection · {date}'**
+  String inspectionSummary(String type, String date);
+
+  /// No description provided for @taskReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Task {reference}'**
+  String taskReference(String reference);
+
+  /// No description provided for @taskRaisedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Raised {date}'**
+  String taskRaisedOn(String date);
+
+  /// No description provided for @newTaskStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newTaskStatus;
+
+  /// No description provided for @inProgressTaskStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get inProgressTaskStatus;
+
+  /// No description provided for @outstandingTaskStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get outstandingTaskStatus;
+
+  /// No description provided for @acceptedTaskStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get acceptedTaskStatus;
+
+  /// No description provided for @noInventoryForBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'No inventory reports for this booking'**
+  String get noInventoryForBooking;
+
+  /// No description provided for @noInspectionsForBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'No inspections for this booking'**
+  String get noInspectionsForBooking;
+
+  /// No description provided for @noOpenTasksForBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'No open tasks for this booking'**
+  String get noOpenTasksForBooking;
+
+  /// No description provided for @noOpenChargesForBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'No open charges for this booking'**
+  String get noOpenChargesForBooking;
+
+  /// No description provided for @noChargeHistoryForBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'No charge history for this booking'**
+  String get noChargeHistoryForBooking;
 
   /// No description provided for @inspectionTitle.
   ///
