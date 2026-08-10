@@ -224,7 +224,7 @@ return $default(_that.status,_that.snapshot,_that.selectedBookingId,_that.select
 
 class _MaintenanceState implements MaintenanceState {
   const _MaintenanceState({this.status = ViewStatus.initial, this.snapshot, this.selectedBookingId, this.selectedTab = MaintenanceTab.open, this.confirmation = MaintenanceConfirmation.none, this.failure});
-  
+
 
 @override@JsonKey() final  ViewStatus status;
 @override final  MaintenanceSnapshot? snapshot;
