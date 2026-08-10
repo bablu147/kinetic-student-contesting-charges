@@ -132,14 +132,12 @@ GitHub Actions enforces formatting, static analysis, the full test suite, Web re
 - Web and Android runners are delivered and verified. The Flutter feature code is platform-neutral, but an iOS host runner/signing build is not included in this submission.
 - A backend-connected version should add API contract tests, visual regression review in CI, and device-level accessibility checks with TalkBack and VoiceOver.
 
-## Tool and asset disclosure
+## AI-assisted engineering, human-owned decisions
 
-Codex assisted with requirement mapping, implementation, automated-test scaffolding, browser QA, and documentation. All behavior was reviewed against the brief and verified locally; generated code from Freezed/JSON Serializable is committed for reproducibility.
+Codex was used openly as an engineering accelerator for requirement mapping, design alternatives, bounded implementation, test scaffolding, debugging support, and QA. Bablu Gupta retained ownership of the product interpretation, layered architecture, charge-lifecycle invariants, review decisions, and final verification.
 
-The three demo images are original assets created with OpenAI's built-in image generation and then checked in as WebP files:
+The safety-critical charge workflow is deterministic Dart: no AI model runs inside the app or decides whether a charge is accepted or contested. Legal transitions, deadline handling, validation, and typed failures live in the domain layer and are checked by unit, widget, golden, browser, and device-level evidence.
 
-- `property_header.webp`: “Photorealistic modern British purpose-built student accommodation courtyard, contemporary brick buildings, landscaped central space, diffused morning light, no people, no logos, no text.”
-- `wardrobe_1.webp`: “Smartphone evidence photo inside a student room showing a light-oak wardrobe with a visibly sagging door and loose hinge, natural daylight, realistic maintenance inspection evidence, no people, no logos, no text.”
-- `wardrobe_2.webp`: “Close-up smartphone evidence photo of a loose concealed metal wardrobe hinge mounted to light-oak laminate, realistic wear and screw holes, student accommodation maintenance evidence, no hands, no tools, no logos, no text.”
+The optional [AI-assisted engineering evidence](docs/ai-assisted-engineering.md) records the collaboration contract, human decisions, safety case, limitations, original image prompts, and clearly labelled estimates of time and token use. Exact historical token metering was unavailable, so the document avoids false precision.
 
 For the interview presentation, use the focused three-minute script in [`docs/walkthrough.md`](docs/walkthrough.md).
