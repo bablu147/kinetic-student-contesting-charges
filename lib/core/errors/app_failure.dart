@@ -40,3 +40,7 @@ final class SimulatedNetworkFailure extends AppFailure {
   const SimulatedNetworkFailure()
     : super('The simulated service is temporarily unavailable.');
 }
+
+final class UnexpectedFailure extends AppFailure {
+  UnexpectedFailure(Object error) : super('Unexpected failure: $error');
+}
