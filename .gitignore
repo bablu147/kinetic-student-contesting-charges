@@ -25,5 +25,8 @@ windows/flutter/ephemeral/
 *.iml
 .DS_Store
 
+# Local feature worktrees
+.worktrees/
+
 # Test output
 test/**/failures/
