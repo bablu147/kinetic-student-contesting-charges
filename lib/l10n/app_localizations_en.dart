@@ -186,6 +186,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noChargeHistoryForBooking => 'No charge history for this booking';
 
   @override
+  String get outstandingChargesSectionTitle => 'Outstanding Charges';
+
+  @override
+  String get generalSectionTitle => 'General';
+
+  @override
+  String get itemActionsSectionTitle => 'Item Actions';
+
+  @override
+  String get itemUpdatesSectionTitle => 'Item Updates';
+
+  @override
+  String get noActionRequiredLabel => 'No action required';
+
+  @override
+  String inspectionEvidenceSemantics(String item) {
+    return 'Evidence for $item';
+  }
+
+  @override
+  String viewChargeForItemSemantics(String item) {
+    return 'View charge for $item';
+  }
+
+  @override
+  String get noOutstandingCharges =>
+      'No outstanding charges from this inspection';
+
+  @override
+  String get noGeneralNotes => 'No general notes were recorded';
+
+  @override
+  String get noItemActions => 'No item actions were recorded';
+
+  @override
+  String get noItemUpdates => 'No item updates were recorded';
+
+  @override
   String get inspectionTitle => 'Inspection';
 
   @override

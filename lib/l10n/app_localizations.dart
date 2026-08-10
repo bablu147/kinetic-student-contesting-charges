@@ -412,6 +412,72 @@ abstract class AppLocalizations {
   /// **'No charge history for this booking'**
   String get noChargeHistoryForBooking;
 
+  /// No description provided for @outstandingChargesSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding Charges'**
+  String get outstandingChargesSectionTitle;
+
+  /// No description provided for @generalSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get generalSectionTitle;
+
+  /// No description provided for @itemActionsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Actions'**
+  String get itemActionsSectionTitle;
+
+  /// No description provided for @itemUpdatesSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Updates'**
+  String get itemUpdatesSectionTitle;
+
+  /// No description provided for @noActionRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No action required'**
+  String get noActionRequiredLabel;
+
+  /// No description provided for @inspectionEvidenceSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence for {item}'**
+  String inspectionEvidenceSemantics(String item);
+
+  /// No description provided for @viewChargeForItemSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'View charge for {item}'**
+  String viewChargeForItemSemantics(String item);
+
+  /// No description provided for @noOutstandingCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'No outstanding charges from this inspection'**
+  String get noOutstandingCharges;
+
+  /// No description provided for @noGeneralNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No general notes were recorded'**
+  String get noGeneralNotes;
+
+  /// No description provided for @noItemActions.
+  ///
+  /// In en, this message translates to:
+  /// **'No item actions were recorded'**
+  String get noItemActions;
+
+  /// No description provided for @noItemUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'No item updates were recorded'**
+  String get noItemUpdates;
+
   /// No description provided for @inspectionTitle.
   ///
   /// In en, this message translates to:

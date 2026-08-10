@@ -93,6 +93,27 @@
   "noOpenTasksForBooking": "No open tasks for this booking",
   "noOpenChargesForBooking": "No open charges for this booking",
   "noChargeHistoryForBooking": "No charge history for this booking",
+  "outstandingChargesSectionTitle": "Outstanding Charges",
+  "generalSectionTitle": "General",
+  "itemActionsSectionTitle": "Item Actions",
+  "itemUpdatesSectionTitle": "Item Updates",
+  "noActionRequiredLabel": "No action required",
+  "inspectionEvidenceSemantics": "Evidence for {item}",
+  "@inspectionEvidenceSemantics": {
+    "placeholders": {
+      "item": {"type": "String"}
+    }
+  },
+  "viewChargeForItemSemantics": "View charge for {item}",
+  "@viewChargeForItemSemantics": {
+    "placeholders": {
+      "item": {"type": "String"}
+    }
+  },
+  "noOutstandingCharges": "No outstanding charges from this inspection",
+  "noGeneralNotes": "No general notes were recorded",
+  "noItemActions": "No item actions were recorded",
+  "noItemUpdates": "No item updates were recorded",
   "inspectionTitle": "Inspection",
   "inspectionNotFoundTitle": "Inspection not found",
   "chargeNotFoundTitle": "Charge not found",

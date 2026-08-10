@@ -146,6 +146,185 @@ class TaskCard extends StatelessWidget {
   }
 }
 
+class InspectionNoteCard extends StatelessWidget {
+  const InspectionNoteCard({required this.note, super.key});
+
+  final InspectionNote note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.space16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.notes_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(width: AppTokens.space12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _formatDate(context, note.notedOn),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.space8),
+                  Text(note.text),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class InspectionActionCard extends StatelessWidget {
+  const InspectionActionCard({required this.action, this.onTap, super.key});
+
+  final InspectionItemAction action;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    final content = Padding(
+      padding: const EdgeInsets.all(AppTokens.space12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (action.evidenceAssetPath != null)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppTokens.radius12),
+              child: Image.asset(
+                action.evidenceAssetPath!,
+                width: 88,
+                height: 88,
+                fit: BoxFit.cover,
+                semanticLabel: localizations.inspectionEvidenceSemantics(
+                  action.item,
+                ),
+                errorBuilder: (context, error, stackTrace) => Container(
+                  width: 88,
+                  height: 88,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.broken_image_outlined),
+                ),
+              ),
+            )
+          else
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(AppTokens.radius12),
+              ),
+              alignment: Alignment.center,
+              child: const Icon(Icons.build_outlined),
+            ),
+          const SizedBox(width: AppTokens.space12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  action.item,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppTokens.space4),
+                Text(action.notes),
+                const SizedBox(height: AppTokens.space8),
+                Text(
+                  action.location,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (onTap != null) ...[
+            const SizedBox(width: AppTokens.space4),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return Semantics(
+      button: onTap != null,
+      label: onTap == null
+          ? null
+          : localizations.viewChargeForItemSemantics(action.item),
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+      ),
+    );
+  }
+}
+
+class InspectionUpdateCard extends StatelessWidget {
+  const InspectionUpdateCard({required this.update, super.key});
+
+  final InspectionItemUpdate update;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    final accepted = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF79DDB6)
+        : AppTokens.accepted;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.space16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.check_circle_outline_rounded, color: accepted),
+            const SizedBox(width: AppTokens.space12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    update.item,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppTokens.space4),
+                  Text(
+                    localizations.noActionRequiredLabel,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelLarge?.copyWith(color: accepted),
+                  ),
+                  const SizedBox(height: AppTokens.space8),
+                  Text(update.conditionNote),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _LinkedCard extends StatelessWidget {
   const _LinkedCard({
     required this.icon,
