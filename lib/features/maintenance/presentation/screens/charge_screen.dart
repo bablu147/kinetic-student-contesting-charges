@@ -245,7 +245,11 @@ class _EvidencePanel extends StatelessWidget {
       children: [
         SectionHeading(title: localizations.evidenceSectionTitle),
         const SizedBox(height: AppTokens.space12),
-        EvidenceRail(assetPaths: charge.evidenceAssetPaths),
+        EvidenceRail(
+          assetPaths: charge.evidenceAssetPaths,
+          chargeId: charge.id,
+          bookingId: charge.bookingId,
+        ),
       ],
     );
   }

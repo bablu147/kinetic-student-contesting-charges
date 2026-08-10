@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kinetic_charges/features/maintenance/data/analytics/analytics_service.dart';
 
 import '../helpers/fake_maintenance_repository.dart';
 import '../helpers/test_app.dart';
@@ -42,12 +43,14 @@ void main() {
     tester,
   ) async {
     final repository = FakeMaintenanceRepository();
+    final analytics = InMemoryAnalyticsService();
     addTearDown(repository.dispose);
 
     await tester.pumpWidget(
       buildTestApp(
         repository: repository,
         initialLocation: '/charges/charge-001',
+        analytics: analytics,
       ),
     );
     await tester.pumpAndSettle();
@@ -60,6 +63,10 @@ void main() {
 
     expect(find.bySemanticsLabel('Close evidence viewer'), findsOneWidget);
     expect(find.bySemanticsLabel('Evidence image 1 of 2'), findsOneWidget);
+    expect(
+      analytics.events.map((event) => event.name),
+      contains('evidenceOpened'),
+    );
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();

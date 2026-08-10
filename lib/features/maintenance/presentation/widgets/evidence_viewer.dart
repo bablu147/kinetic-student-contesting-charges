@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kinetic_charges/app/theme/app_tokens.dart';
+import 'package:kinetic_charges/core/clock/app_clock.dart';
+import 'package:kinetic_charges/features/maintenance/domain/services/analytics_service.dart';
 import 'package:kinetic_charges/l10n/app_localizations.dart';
 
 class EvidenceRail extends StatelessWidget {
-  const EvidenceRail({required this.assetPaths, super.key});
+  const EvidenceRail({
+    required this.assetPaths,
+    required this.chargeId,
+    required this.bookingId,
+    super.key,
+  });
 
   final List<String> assetPaths;
+  final String chargeId;
+  final String bookingId;
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +50,28 @@ class EvidenceRail extends StatelessWidget {
               color: Colors.transparent,
               child: InkWell(
                 borderRadius: BorderRadius.circular(AppTokens.radius12),
-                onTap: () => showEvidenceViewer(
-                  context,
-                  assetPaths: assetPaths,
-                  initialIndex: index,
-                ),
+                onTap: () async {
+                  try {
+                    await context.read<AnalyticsService>().track(
+                      AnalyticsEvent(
+                        type: AnalyticsEventType.evidenceOpened,
+                        chargeId: chargeId,
+                        bookingId: bookingId,
+                        occurredAt: context.read<AppClock>().now(),
+                        sourceRoute: '/charges/$chargeId',
+                      ),
+                    );
+                  } on Object {
+                    // Analytics must never prevent evidence review.
+                  }
+                  if (context.mounted) {
+                    await showEvidenceViewer(
+                      context,
+                      assetPaths: assetPaths,
+                      initialIndex: index,
+                    );
+                  }
+                },
                 child: Hero(
                   tag: 'evidence-$path',
                   child: ClipRRect(

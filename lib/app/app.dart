@@ -5,10 +5,12 @@ import 'package:kinetic_charges/app/router.dart';
 import 'package:kinetic_charges/app/theme/app_theme.dart';
 import 'package:kinetic_charges/core/clock/app_clock.dart';
 import 'package:kinetic_charges/features/maintenance/application/maintenance/maintenance_bloc.dart';
+import 'package:kinetic_charges/features/maintenance/data/analytics/analytics_service.dart';
 import 'package:kinetic_charges/features/maintenance/data/dto/maintenance_fixture_dto.dart';
 import 'package:kinetic_charges/features/maintenance/data/persistence/charge_action_store.dart';
 import 'package:kinetic_charges/features/maintenance/data/repositories/fixture_maintenance_repository.dart';
 import 'package:kinetic_charges/features/maintenance/domain/repositories/maintenance_repository.dart';
+import 'package:kinetic_charges/features/maintenance/domain/services/analytics_service.dart';
 import 'package:kinetic_charges/features/maintenance/domain/services/charge_lifecycle_service.dart';
 import 'package:kinetic_charges/l10n/app_localizations.dart';
 
@@ -18,11 +20,15 @@ class KineticChargesApp extends StatefulWidget {
     this.repository,
     this.initialLocation = '/maintenance',
     this.themeMode = ThemeMode.system,
+    this.analytics,
+    this.clock,
   });
 
   final MaintenanceRepository? repository;
   final String initialLocation;
   final ThemeMode themeMode;
+  final AnalyticsService? analytics;
+  final AppClock? clock;
 
   @override
   State<KineticChargesApp> createState() => _KineticChargesAppState();
@@ -30,22 +36,28 @@ class KineticChargesApp extends StatefulWidget {
 
 class _KineticChargesAppState extends State<KineticChargesApp> {
   late final MaintenanceRepository _repository;
+  late final AnalyticsService _analytics;
+  late final AppClock _clock;
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
+    _analytics = widget.analytics ?? InMemoryAnalyticsService();
+    _clock = widget.clock ?? const SystemClock();
     _repository =
         widget.repository ??
         FixtureMaintenanceRepository(
           fixtureLoader: const AssetMaintenanceFixtureLoader(),
           actionStore: const SharedPreferencesChargeActionStore(),
           lifecycle: const ChargeLifecycleService(),
-          clock: const SystemClock(),
+          clock: _clock,
           latency: const Duration(milliseconds: 320),
         );
     _router = createAppRouter(
       repository: _repository,
+      analytics: _analytics,
+      clock: _clock,
       initialLocation: widget.initialLocation,
     );
   }
@@ -58,8 +70,12 @@ class _KineticChargesAppState extends State<KineticChargesApp> {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider<MaintenanceRepository>.value(
-      value: _repository,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<MaintenanceRepository>.value(value: _repository),
+        RepositoryProvider<AnalyticsService>.value(value: _analytics),
+        RepositoryProvider<AppClock>.value(value: _clock),
+      ],
       child: BlocProvider(
         create: (_) =>
             MaintenanceBloc(_repository)..add(const MaintenanceStarted()),

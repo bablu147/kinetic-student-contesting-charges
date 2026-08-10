@@ -1,8 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:kinetic_charges/core/clock/app_clock.dart';
 import 'package:kinetic_charges/core/errors/app_failure.dart';
 import 'package:kinetic_charges/features/maintenance/domain/entities/charge.dart';
 import 'package:kinetic_charges/features/maintenance/domain/repositories/maintenance_repository.dart';
+import 'package:kinetic_charges/features/maintenance/domain/services/analytics_service.dart';
 import 'package:kinetic_charges/features/maintenance/domain/services/contest_reason_validator.dart';
 
 part 'contest_charge_cubit.freezed.dart';
@@ -35,9 +37,14 @@ final class ContestChargeCubit extends Cubit<ContestChargeState> {
     this._repository, {
     required this.chargeId,
     this.validator = const ContestReasonValidator(),
-  }) : super(const ContestChargeState());
+    AnalyticsService? analytics,
+    this.clock = const SystemClock(),
+  }) : _analytics = analytics ?? const NoopAnalyticsService(),
+       super(const ContestChargeState());
 
   final MaintenanceRepository _repository;
+  final AnalyticsService _analytics;
+  final AppClock clock;
   final ContestReasonValidator validator;
   final String chargeId;
 
@@ -57,9 +64,19 @@ final class ContestChargeCubit extends Cubit<ContestChargeState> {
 
   Future<void> submit() async {
     if (!validator.isValid(state.reason) || !state.canSubmit) return;
+    if (state.status == SubmissionStatus.failure) {
+      await _track(
+        AnalyticsEventType.retryRequested,
+        bookingId: state.charge?.bookingId,
+      );
+    }
     emit(state.copyWith(status: SubmissionStatus.submitting, failure: null));
     try {
       final charge = await _repository.contestCharge(chargeId, state.reason);
+      await _track(
+        AnalyticsEventType.chargeContested,
+        bookingId: charge.bookingId,
+      );
       emit(
         state.copyWith(
           status: SubmissionStatus.success,
@@ -77,6 +94,25 @@ final class ContestChargeCubit extends Cubit<ContestChargeState> {
           failure: UnexpectedFailure(error),
         ),
       );
+    }
+  }
+
+  Future<void> _track(
+    AnalyticsEventType type, {
+    required String? bookingId,
+  }) async {
+    try {
+      await _analytics.track(
+        AnalyticsEvent(
+          type: type,
+          chargeId: chargeId,
+          bookingId: bookingId,
+          occurredAt: clock.now(),
+          sourceRoute: '/charges/$chargeId/contest',
+        ),
+      );
+    } on Object {
+      // Analytics must never interrupt a charge decision.
     }
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetic_charges/app/theme/app_theme.dart';
+import 'package:kinetic_charges/app/theme/app_tokens.dart';
 import 'package:kinetic_charges/features/maintenance/domain/entities/charge.dart';
 import 'package:kinetic_charges/features/maintenance/presentation/widgets/charge_card.dart';
 import 'package:kinetic_charges/features/maintenance/presentation/widgets/status_banner.dart';
@@ -37,17 +38,49 @@ void main() {
       matchesGoldenFile('../goldens/status_components_desktop.png'),
     );
   });
+
+  testWidgets('status components match the dark mobile golden', (tester) async {
+    tester.view.physicalSize = const Size(390, 1120);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _GoldenApp(themeMode: ThemeMode.dark, child: _StatusComponents()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      Theme.of(
+        tester.element(find.byKey(const Key('status-components'))),
+      ).brightness,
+      Brightness.dark,
+    );
+    expect(
+      Theme.of(
+        tester.element(find.byKey(const Key('status-components'))),
+      ).cardTheme.color,
+      AppTokens.cardDark,
+    );
+    await expectLater(
+      find.byKey(const Key('status-components')),
+      matchesGoldenFile('../goldens/status_components_dark_mobile.png'),
+    );
+  });
 }
 
 class _GoldenApp extends StatelessWidget {
-  const _GoldenApp({required this.child});
+  const _GoldenApp({required this.child, this.themeMode = ThemeMode.light});
 
   final Widget child;
+  final ThemeMode themeMode;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: themeMode,
       localizationsDelegates: const [
         ...AppLocalizations.localizationsDelegates,
         GlobalMaterialLocalizations.delegate,
