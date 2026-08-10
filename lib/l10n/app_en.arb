@@ -131,7 +131,44 @@
   },
   "inspectionIntro": "Below are the actions and updates created as part of this inspection.",
   "chargeTitle": "Charge",
-  "chargeLoadFailure": "Charge information could not be loaded. Try again.",
+  "chargeLoadFailure": "Charge information could not be loaded.",
+  "itemFieldLabel": "Item",
+  "actionFieldLabel": "Action",
+  "amountFieldLabel": "Amount",
+  "detailsFieldLabel": "Details",
+  "evidenceSectionTitle": "Evidence",
+  "noEvidenceMessage": "No evidence images were provided",
+  "chargeDeadlineBody": "Accept or contest this charge by {deadline}. After that date it will be accepted automatically.",
+  "@chargeDeadlineBody": {
+    "placeholders": {
+      "deadline": {"type": "String"}
+    }
+  },
+  "contestAction": "Contest",
+  "acceptAction": "Accept",
+  "acceptChargeDialogTitle": "Accept this charge?",
+  "acceptChargeDialogBody": "The charge will be added to your statement and this decision cannot be undone.",
+  "cancelAction": "Cancel",
+  "confirmAcceptAction": "Accept charge",
+  "chargeAcceptanceFailure": "We could not accept this charge. Please try again.",
+  "acceptingChargeSemantics": "Accepting charge",
+  "viewEvidenceSemantics": "View evidence image {position} of {total}",
+  "@viewEvidenceSemantics": {
+    "placeholders": {
+      "position": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "evidenceImageSemantics": "Evidence image {position} of {total}",
+  "@evidenceImageSemantics": {
+    "placeholders": {
+      "position": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "closeEvidenceViewerSemantics": "Close evidence viewer",
+  "previousEvidenceAction": "Previous evidence image",
+  "nextEvidenceAction": "Next evidence image",
   "contestChargeTitle": "Contest Charge",
   "contestChargeInstruction": "Please explain in your own words why you wish to contest this charge."
 }

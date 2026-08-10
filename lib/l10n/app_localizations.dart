@@ -541,8 +541,128 @@ abstract class AppLocalizations {
   /// No description provided for @chargeLoadFailure.
   ///
   /// In en, this message translates to:
-  /// **'Charge information could not be loaded. Try again.'**
+  /// **'Charge information could not be loaded.'**
   String get chargeLoadFailure;
+
+  /// No description provided for @itemFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get itemFieldLabel;
+
+  /// No description provided for @actionFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get actionFieldLabel;
+
+  /// No description provided for @amountFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountFieldLabel;
+
+  /// No description provided for @detailsFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get detailsFieldLabel;
+
+  /// No description provided for @evidenceSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence'**
+  String get evidenceSectionTitle;
+
+  /// No description provided for @noEvidenceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No evidence images were provided'**
+  String get noEvidenceMessage;
+
+  /// No description provided for @chargeDeadlineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept or contest this charge by {deadline}. After that date it will be accepted automatically.'**
+  String chargeDeadlineBody(String deadline);
+
+  /// No description provided for @contestAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Contest'**
+  String get contestAction;
+
+  /// No description provided for @acceptAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get acceptAction;
+
+  /// No description provided for @acceptChargeDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept this charge?'**
+  String get acceptChargeDialogTitle;
+
+  /// No description provided for @acceptChargeDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The charge will be added to your statement and this decision cannot be undone.'**
+  String get acceptChargeDialogBody;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// No description provided for @confirmAcceptAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept charge'**
+  String get confirmAcceptAction;
+
+  /// No description provided for @chargeAcceptanceFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not accept this charge. Please try again.'**
+  String get chargeAcceptanceFailure;
+
+  /// No description provided for @acceptingChargeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepting charge'**
+  String get acceptingChargeSemantics;
+
+  /// No description provided for @viewEvidenceSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'View evidence image {position} of {total}'**
+  String viewEvidenceSemantics(int position, int total);
+
+  /// No description provided for @evidenceImageSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence image {position} of {total}'**
+  String evidenceImageSemantics(int position, int total);
+
+  /// No description provided for @closeEvidenceViewerSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Close evidence viewer'**
+  String get closeEvidenceViewerSemantics;
+
+  /// No description provided for @previousEvidenceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous evidence image'**
+  String get previousEvidenceAction;
+
+  /// No description provided for @nextEvidenceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Next evidence image'**
+  String get nextEvidenceAction;
 
   /// No description provided for @contestChargeTitle.
   ///

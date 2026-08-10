@@ -1,0 +1,213 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:kinetic_charges/app/theme/app_tokens.dart';
+import 'package:kinetic_charges/l10n/app_localizations.dart';
+
+class EvidenceRail extends StatelessWidget {
+  const EvidenceRail({required this.assetPaths, super.key});
+
+  final List<String> assetPaths;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    if (assetPaths.isEmpty) {
+      return Text(
+        localizations.noEvidenceMessage,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 132,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: assetPaths.length,
+        separatorBuilder: (context, index) =>
+            const SizedBox(width: AppTokens.space12),
+        itemBuilder: (context, index) {
+          final path = assetPaths[index];
+          final label = localizations.viewEvidenceSemantics(
+            index + 1,
+            assetPaths.length,
+          );
+          return Semantics(
+            button: true,
+            label: label,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppTokens.radius12),
+                onTap: () => showEvidenceViewer(
+                  context,
+                  assetPaths: assetPaths,
+                  initialIndex: index,
+                ),
+                child: Hero(
+                  tag: 'evidence-$path',
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppTokens.radius12),
+                    child: Image.asset(
+                      path,
+                      width: 160,
+                      height: 132,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+Future<void> showEvidenceViewer(
+  BuildContext context, {
+  required List<String> assetPaths,
+  required int initialIndex,
+}) {
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black,
+    transitionDuration: AppTokens.motionStandard,
+    pageBuilder: (context, animation, secondaryAnimation) =>
+        EvidenceViewer(assetPaths: assetPaths, initialIndex: initialIndex),
+    transitionBuilder: (context, animation, secondaryAnimation, child) =>
+        FadeTransition(opacity: animation, child: child),
+  );
+}
+
+class EvidenceViewer extends StatefulWidget {
+  const EvidenceViewer({
+    required this.assetPaths,
+    required this.initialIndex,
+    super.key,
+  });
+
+  final List<String> assetPaths;
+  final int initialIndex;
+
+  @override
+  State<EvidenceViewer> createState() => _EvidenceViewerState();
+}
+
+class _EvidenceViewerState extends State<EvidenceViewer> {
+  late int _index;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.initialIndex;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    final path = widget.assetPaths[_index];
+    final imageLabel = localizations.evidenceImageSemantics(
+      _index + 1,
+      widget.assetPaths.length,
+    );
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (node, event) {
+        if (event is! KeyDownEvent) return KeyEventResult.ignored;
+        if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+          _next();
+          return KeyEventResult.handled;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+          _previous();
+          return KeyEventResult.handled;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.escape) {
+          Navigator.of(context).pop();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Material(
+        color: Colors.black,
+        child: SafeArea(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Center(
+                child: Hero(
+                  tag: 'evidence-$path',
+                  child: InteractiveViewer(
+                    key: ValueKey(path),
+                    minScale: 1,
+                    maxScale: 4,
+                    child: Image.asset(
+                      path,
+                      fit: BoxFit.contain,
+                      semanticLabel: imageLabel,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: AppTokens.space8,
+                right: AppTokens.space8,
+                child: Semantics(
+                  button: true,
+                  label: localizations.closeEvidenceViewerSemantics,
+                  excludeSemantics: true,
+                  child: IconButton.filled(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ),
+              ),
+              if (widget.assetPaths.length > 1) ...[
+                Positioned(
+                  left: AppTokens.space8,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: IconButton.filledTonal(
+                      tooltip: localizations.previousEvidenceAction,
+                      onPressed: _previous,
+                      icon: const Icon(Icons.chevron_left_rounded),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: AppTokens.space8,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: IconButton.filledTonal(
+                      tooltip: localizations.nextEvidenceAction,
+                      onPressed: _next,
+                      icon: const Icon(Icons.chevron_right_rounded),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _next() {
+    setState(() => _index = (_index + 1) % widget.assetPaths.length);
+  }
+
+  void _previous() {
+    setState(
+      () => _index =
+          (_index - 1 + widget.assetPaths.length) % widget.assetPaths.length,
+    );
+  }
+}

@@ -258,8 +258,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chargeTitle => 'Charge';
 
   @override
-  String get chargeLoadFailure =>
-      'Charge information could not be loaded. Try again.';
+  String get chargeLoadFailure => 'Charge information could not be loaded.';
+
+  @override
+  String get itemFieldLabel => 'Item';
+
+  @override
+  String get actionFieldLabel => 'Action';
+
+  @override
+  String get amountFieldLabel => 'Amount';
+
+  @override
+  String get detailsFieldLabel => 'Details';
+
+  @override
+  String get evidenceSectionTitle => 'Evidence';
+
+  @override
+  String get noEvidenceMessage => 'No evidence images were provided';
+
+  @override
+  String chargeDeadlineBody(String deadline) {
+    return 'Accept or contest this charge by $deadline. After that date it will be accepted automatically.';
+  }
+
+  @override
+  String get contestAction => 'Contest';
+
+  @override
+  String get acceptAction => 'Accept';
+
+  @override
+  String get acceptChargeDialogTitle => 'Accept this charge?';
+
+  @override
+  String get acceptChargeDialogBody =>
+      'The charge will be added to your statement and this decision cannot be undone.';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get confirmAcceptAction => 'Accept charge';
+
+  @override
+  String get chargeAcceptanceFailure =>
+      'We could not accept this charge. Please try again.';
+
+  @override
+  String get acceptingChargeSemantics => 'Accepting charge';
+
+  @override
+  String viewEvidenceSemantics(int position, int total) {
+    return 'View evidence image $position of $total';
+  }
+
+  @override
+  String evidenceImageSemantics(int position, int total) {
+    return 'Evidence image $position of $total';
+  }
+
+  @override
+  String get closeEvidenceViewerSemantics => 'Close evidence viewer';
+
+  @override
+  String get previousEvidenceAction => 'Previous evidence image';
+
+  @override
+  String get nextEvidenceAction => 'Next evidence image';
 
   @override
   String get contestChargeTitle => 'Contest Charge';
