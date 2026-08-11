@@ -21,10 +21,14 @@ void main() {
         isA<MaintenanceState>().having(
           (state) => state.status,
           'status',
-          ViewStatus.loading,
+          MaintenanceViewStatus.loading,
         ),
         isA<MaintenanceState>()
-            .having((state) => state.status, 'status', ViewStatus.success)
+            .having(
+              (state) => state.status,
+              'status',
+              MaintenanceViewStatus.success,
+            )
             .having(
               (state) => state.selectedBookingId,
               'selected booking',
@@ -44,7 +48,7 @@ void main() {
       act: (bloc) async {
         bloc.add(const MaintenanceStarted());
         await bloc.stream.firstWhere(
-          (state) => state.status == ViewStatus.success,
+          (state) => state.status == MaintenanceViewStatus.success,
         );
         bloc
           ..add(const MaintenanceBookingSelected('booking-002'))
@@ -63,6 +67,7 @@ void main() {
           MaintenanceTab.history,
         ),
       ],
+      verify: (_) => expect(repository.loadCallCount, 1),
     );
 
     blocTest<MaintenanceBloc, MaintenanceState>(
@@ -74,21 +79,25 @@ void main() {
         isA<MaintenanceState>().having(
           (state) => state.status,
           'status',
-          ViewStatus.loading,
+          MaintenanceViewStatus.loading,
         ),
         isA<MaintenanceState>()
-            .having((state) => state.status, 'status', ViewStatus.failure)
+            .having(
+              (state) => state.status,
+              'status',
+              MaintenanceViewStatus.failure,
+            )
             .having((state) => state.failure, 'failure', isNotNull),
       ],
     );
 
     test(
-      'announces an accepted transition published by the repository',
+      'applies an accepted transition published by the repository',
       () async {
         final bloc = MaintenanceBloc(repository)
           ..add(const MaintenanceStarted());
         await bloc.stream.firstWhere(
-          (state) => state.status == ViewStatus.success,
+          (state) => state.status == MaintenanceViewStatus.success,
         );
         final charge = repository.snapshot.findChargeById('charge-001')!;
 
@@ -103,13 +112,12 @@ void main() {
           ),
         );
 
-        final announced = await bloc.stream.firstWhere(
-          (state) => state.confirmation == MaintenanceConfirmation.accepted,
+        final updated = await bloc.stream.firstWhere(
+          (state) =>
+              state.snapshot?.findChargeById('charge-001')?.status ==
+              ChargeStatus.accepted,
         );
-        expect(
-          announced.snapshot?.findChargeById('charge-001')?.status,
-          ChargeStatus.accepted,
-        );
+        expect(updated.status, MaintenanceViewStatus.success);
         await bloc.close();
       },
     );
@@ -120,14 +128,14 @@ void main() {
         final bloc = MaintenanceBloc(repository)
           ..add(const MaintenanceStarted());
         await bloc.stream.firstWhere(
-          (state) => state.status == ViewStatus.success,
+          (state) => state.status == MaintenanceViewStatus.success,
         );
         repository.nextLoadError = StateError('Malformed persisted action');
 
         bloc.add(const MaintenanceRefreshRequested());
 
         final failed = await bloc.stream.firstWhere(
-          (state) => state.status == ViewStatus.failure,
+          (state) => state.status == MaintenanceViewStatus.failure,
         );
         expect(failed.failure, isA<UnexpectedFailure>());
         expect(failed.snapshot, isNotNull);

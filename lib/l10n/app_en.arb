@@ -6,7 +6,7 @@
   "bookNavigation": "Book",
   "maintenanceNavigation": "Maintenance",
   "notificationsNavigation": "Notifications",
-  "outsideDemoMessage": "This area is outside the Contesting Charges demonstration.",
+  "outsideDemoMessage": "This part of the app isn't included in this demo.",
   "backAction": "Back",
   "noBookingLabel": "No booking selected",
   "maintenanceLoadFailure": "Maintenance information could not be loaded.",
@@ -35,18 +35,16 @@
   "contestedStatus": "Contested",
   "resolvedPaidStatus": "Resolved / Paid",
   "outstandingBannerTitle": "Action required",
-  "outstandingBannerBody": "Review this charge by {deadline}. If you do nothing, it will be accepted automatically.",
+  "outstandingBannerBody": "A charge has been added to your account. Please review and pay this by {deadline}.",
   "@outstandingBannerBody": {
     "placeholders": {
       "deadline": {"type": "String"}
     }
   },
   "acceptedBannerTitle": "Charge accepted",
-  "acceptedBannerBody": "This charge has been added to your statement to pay.",
+  "acceptedBannerBody": "Thank you for accepting this charge. Please go to your statement to pay.",
   "contestedBannerTitle": "Contest submitted",
-  "contestedBannerBody": "The accommodation team will review your contest and contact you.",
-  "resolvedBannerTitle": "Payment complete",
-  "resolvedBannerBody": "This charge has been resolved and paid.",
+  "contestedBannerBody": "Your contest has been submitted. We will review it and get back to you.",
   "chargeSummarySemantics": "{status} charge for {item}, {amount}",
   "@chargeSummarySemantics": {
     "placeholders": {
@@ -65,14 +63,7 @@
       "date": {"type": "String"}
     }
   },
-  "inspectionSummary": "{type} inspection · {date}",
-  "@inspectionSummary": {
-    "placeholders": {
-      "type": {"type": "String"},
-      "date": {"type": "String"}
-    }
-  },
-  "taskReference": "Task {reference}",
+  "taskReference": "Task ID: #{reference}",
   "@taskReference": {
     "placeholders": {
       "reference": {"type": "String"}
@@ -84,6 +75,9 @@
       "date": {"type": "String"}
     }
   },
+  "completedStatus": "Completed",
+  "acceptedConfirmationMessage": "Charge accepted and added to your statement",
+  "contestedConfirmationMessage": "Your contest has been submitted",
   "newTaskStatus": "New",
   "inProgressTaskStatus": "In progress",
   "outstandingTaskStatus": "Outstanding",
@@ -98,6 +92,12 @@
   "itemActionsSectionTitle": "Item Actions",
   "itemUpdatesSectionTitle": "Item Updates",
   "noActionRequiredLabel": "No action required",
+  "chargeAmountLine": "Charge: {amount}",
+  "@chargeAmountLine": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
   "inspectionEvidenceSemantics": "Evidence for {item}",
   "@inspectionEvidenceSemantics": {
     "placeholders": {
@@ -117,6 +117,7 @@
   "inspectionTitle": "Inspection",
   "inspectionNotFoundTitle": "Inspection not found",
   "chargeNotFoundTitle": "Charge not found",
+  "pageNotFoundTitle": "Page not found",
   "notFoundBody": "This item may have moved or is no longer available.",
   "backToMaintenanceAction": "Back to Maintenance",
   "preArrivalLabel": "Pre-Arrival",
@@ -133,9 +134,9 @@
   "chargeTitle": "Charge",
   "chargeLoadFailure": "Charge information could not be loaded.",
   "itemFieldLabel": "Item",
-  "actionFieldLabel": "Action",
+  "typeFieldLabel": "Type",
   "amountFieldLabel": "Amount",
-  "detailsFieldLabel": "Details",
+  "notesFieldLabel": "Notes",
   "evidenceSectionTitle": "Evidence",
   "noEvidenceMessage": "No evidence images were provided",
   "chargeDeadlineBody": "Accept or contest this charge by {deadline}. After that date it will be accepted automatically.",

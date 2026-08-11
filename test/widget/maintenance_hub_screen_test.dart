@@ -28,7 +28,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('renders accepted confirmation with an honest View action', (
+  testWidgets('shows the green banner with a Pay action after acceptance', (
     tester,
   ) async {
     final base = buildTestSnapshot();
@@ -48,9 +48,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Accepted'), findsOneWidget);
-    expect(find.textContaining('statement to pay'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'View'), findsOneWidget);
-    expect(find.text('Pay'), findsNothing);
+    expect(find.textContaining('Thank you for accepting'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Pay'), findsOneWidget);
   });
 
   testWidgets('renders contested confirmation and saved reason', (
@@ -74,7 +73,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Contested'), findsOneWidget);
-    expect(find.textContaining('review your contest'), findsOneWidget);
+    expect(
+      find.textContaining('We will review it and get back to you'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('The damage was present before my arrival.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Contested'), findsOneWidget);
     expect(
       find.text('The damage was present before my arrival.'),
       findsOneWidget,

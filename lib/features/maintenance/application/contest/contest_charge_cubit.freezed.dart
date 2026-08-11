@@ -223,7 +223,7 @@ return $default(_that.loadStatus,_that.status,_that.reason,_that.charge,_that.fa
 
 class _ContestChargeState extends ContestChargeState {
   const _ContestChargeState({this.loadStatus = ContestChargeLoadStatus.initial, this.status = SubmissionStatus.initial, this.reason = '', this.charge, this.failure}): super._();
-
+  
 
 @override@JsonKey() final  ContestChargeLoadStatus loadStatus;
 @override@JsonKey() final  SubmissionStatus status;

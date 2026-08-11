@@ -22,6 +22,7 @@ final class FakeMaintenanceRepository implements MaintenanceRepository {
   bool commandFailure;
   final Completer<void>? contestCommandGate;
   Object? nextLoadError;
+  int loadCallCount = 0;
   int acceptCommandCount = 0;
   int contestCommandCount = 0;
   String? lastContestReason;
@@ -40,6 +41,7 @@ final class FakeMaintenanceRepository implements MaintenanceRepository {
 
   @override
   Future<MaintenanceSnapshot> load() async {
+    loadCallCount += 1;
     final error = nextLoadError;
     nextLoadError = null;
     if (error != null) throw error;

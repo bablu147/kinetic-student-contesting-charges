@@ -5,7 +5,7 @@ import 'package:kinetic_charges/app/router.dart';
 import 'package:kinetic_charges/app/theme/app_theme.dart';
 import 'package:kinetic_charges/core/clock/app_clock.dart';
 import 'package:kinetic_charges/features/maintenance/application/maintenance/maintenance_bloc.dart';
-import 'package:kinetic_charges/features/maintenance/data/analytics/analytics_service.dart';
+import 'package:kinetic_charges/features/maintenance/data/analytics/in_memory_analytics_service.dart';
 import 'package:kinetic_charges/features/maintenance/data/dto/maintenance_fixture_dto.dart';
 import 'package:kinetic_charges/features/maintenance/data/persistence/charge_action_store.dart';
 import 'package:kinetic_charges/features/maintenance/data/repositories/fixture_maintenance_repository.dart';
@@ -52,7 +52,18 @@ class _KineticChargesAppState extends State<KineticChargesApp> {
           actionStore: const SharedPreferencesChargeActionStore(),
           lifecycle: const ChargeLifecycleService(),
           clock: _clock,
-          latency: const Duration(milliseconds: 320),
+          // Tunable from the command line, e.g.
+          // flutter run --dart-define=MOCK_LATENCY_MS=1500 \
+          //   --dart-define=SIMULATE_COMMAND_FAILURE=true
+          latency: const Duration(
+            milliseconds: int.fromEnvironment(
+              'MOCK_LATENCY_MS',
+              defaultValue: 320,
+            ),
+          ),
+          failNextCommand: const bool.fromEnvironment(
+            'SIMULATE_COMMAND_FAILURE',
+          ),
         );
     _router = createAppRouter(
       repository: _repository,

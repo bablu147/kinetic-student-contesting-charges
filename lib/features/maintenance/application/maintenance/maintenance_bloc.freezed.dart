@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MaintenanceState {
 
- ViewStatus get status; MaintenanceSnapshot? get snapshot; String? get selectedBookingId; MaintenanceTab get selectedTab; MaintenanceConfirmation get confirmation; AppFailure? get failure;
+ MaintenanceViewStatus get status; MaintenanceSnapshot? get snapshot; String? get selectedBookingId; MaintenanceTab get selectedTab; AppFailure? get failure;
 /// Create a copy of MaintenanceState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $MaintenanceStateCopyWith<MaintenanceState> get copyWith => _$MaintenanceStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MaintenanceState&&(identical(other.status, status) || other.status == status)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot)&&(identical(other.selectedBookingId, selectedBookingId) || other.selectedBookingId == selectedBookingId)&&(identical(other.selectedTab, selectedTab) || other.selectedTab == selectedTab)&&(identical(other.confirmation, confirmation) || other.confirmation == confirmation)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MaintenanceState&&(identical(other.status, status) || other.status == status)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot)&&(identical(other.selectedBookingId, selectedBookingId) || other.selectedBookingId == selectedBookingId)&&(identical(other.selectedTab, selectedTab) || other.selectedTab == selectedTab)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,snapshot,selectedBookingId,selectedTab,confirmation,failure);
+int get hashCode => Object.hash(runtimeType,status,snapshot,selectedBookingId,selectedTab,failure);
 
 @override
 String toString() {
-  return 'MaintenanceState(status: $status, snapshot: $snapshot, selectedBookingId: $selectedBookingId, selectedTab: $selectedTab, confirmation: $confirmation, failure: $failure)';
+  return 'MaintenanceState(status: $status, snapshot: $snapshot, selectedBookingId: $selectedBookingId, selectedTab: $selectedTab, failure: $failure)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $MaintenanceStateCopyWith<$Res>  {
   factory $MaintenanceStateCopyWith(MaintenanceState value, $Res Function(MaintenanceState) _then) = _$MaintenanceStateCopyWithImpl;
 @useResult
 $Res call({
- ViewStatus status, MaintenanceSnapshot? snapshot, String? selectedBookingId, MaintenanceTab selectedTab, MaintenanceConfirmation confirmation, AppFailure? failure
+ MaintenanceViewStatus status, MaintenanceSnapshot? snapshot, String? selectedBookingId, MaintenanceTab selectedTab, AppFailure? failure
 });
 
 
@@ -62,14 +62,13 @@ class _$MaintenanceStateCopyWithImpl<$Res>
 
 /// Create a copy of MaintenanceState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? snapshot = freezed,Object? selectedBookingId = freezed,Object? selectedTab = null,Object? confirmation = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? snapshot = freezed,Object? selectedBookingId = freezed,Object? selectedTab = null,Object? failure = freezed,}) {
   return _then(_self.copyWith(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as ViewStatus,snapshot: freezed == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
+as MaintenanceViewStatus,snapshot: freezed == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
 as MaintenanceSnapshot?,selectedBookingId: freezed == selectedBookingId ? _self.selectedBookingId : selectedBookingId // ignore: cast_nullable_to_non_nullable
 as String?,selectedTab: null == selectedTab ? _self.selectedTab : selectedTab // ignore: cast_nullable_to_non_nullable
-as MaintenanceTab,confirmation: null == confirmation ? _self.confirmation : confirmation // ignore: cast_nullable_to_non_nullable
-as MaintenanceConfirmation,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as MaintenanceTab,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as AppFailure?,
   ));
 }
@@ -167,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ViewStatus status,  MaintenanceSnapshot? snapshot,  String? selectedBookingId,  MaintenanceTab selectedTab,  MaintenanceConfirmation confirmation,  AppFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MaintenanceViewStatus status,  MaintenanceSnapshot? snapshot,  String? selectedBookingId,  MaintenanceTab selectedTab,  AppFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MaintenanceState() when $default != null:
-return $default(_that.status,_that.snapshot,_that.selectedBookingId,_that.selectedTab,_that.confirmation,_that.failure);case _:
+return $default(_that.status,_that.snapshot,_that.selectedBookingId,_that.selectedTab,_that.failure);case _:
   return orElse();
 
 }
@@ -188,10 +187,10 @@ return $default(_that.status,_that.snapshot,_that.selectedBookingId,_that.select
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ViewStatus status,  MaintenanceSnapshot? snapshot,  String? selectedBookingId,  MaintenanceTab selectedTab,  MaintenanceConfirmation confirmation,  AppFailure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MaintenanceViewStatus status,  MaintenanceSnapshot? snapshot,  String? selectedBookingId,  MaintenanceTab selectedTab,  AppFailure? failure)  $default,) {final _that = this;
 switch (_that) {
 case _MaintenanceState():
-return $default(_that.status,_that.snapshot,_that.selectedBookingId,_that.selectedTab,_that.confirmation,_that.failure);case _:
+return $default(_that.status,_that.snapshot,_that.selectedBookingId,_that.selectedTab,_that.failure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +207,10 @@ return $default(_that.status,_that.snapshot,_that.selectedBookingId,_that.select
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ViewStatus status,  MaintenanceSnapshot? snapshot,  String? selectedBookingId,  MaintenanceTab selectedTab,  MaintenanceConfirmation confirmation,  AppFailure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MaintenanceViewStatus status,  MaintenanceSnapshot? snapshot,  String? selectedBookingId,  MaintenanceTab selectedTab,  AppFailure? failure)?  $default,) {final _that = this;
 switch (_that) {
 case _MaintenanceState() when $default != null:
-return $default(_that.status,_that.snapshot,_that.selectedBookingId,_that.selectedTab,_that.confirmation,_that.failure);case _:
+return $default(_that.status,_that.snapshot,_that.selectedBookingId,_that.selectedTab,_that.failure);case _:
   return null;
 
 }
@@ -223,14 +222,13 @@ return $default(_that.status,_that.snapshot,_that.selectedBookingId,_that.select
 
 
 class _MaintenanceState implements MaintenanceState {
-  const _MaintenanceState({this.status = ViewStatus.initial, this.snapshot, this.selectedBookingId, this.selectedTab = MaintenanceTab.open, this.confirmation = MaintenanceConfirmation.none, this.failure});
+  const _MaintenanceState({this.status = MaintenanceViewStatus.initial, this.snapshot, this.selectedBookingId, this.selectedTab = MaintenanceTab.open, this.failure});
+  
 
-
-@override@JsonKey() final  ViewStatus status;
+@override@JsonKey() final  MaintenanceViewStatus status;
 @override final  MaintenanceSnapshot? snapshot;
 @override final  String? selectedBookingId;
 @override@JsonKey() final  MaintenanceTab selectedTab;
-@override@JsonKey() final  MaintenanceConfirmation confirmation;
 @override final  AppFailure? failure;
 
 /// Create a copy of MaintenanceState
@@ -243,16 +241,16 @@ _$MaintenanceStateCopyWith<_MaintenanceState> get copyWith => __$MaintenanceStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MaintenanceState&&(identical(other.status, status) || other.status == status)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot)&&(identical(other.selectedBookingId, selectedBookingId) || other.selectedBookingId == selectedBookingId)&&(identical(other.selectedTab, selectedTab) || other.selectedTab == selectedTab)&&(identical(other.confirmation, confirmation) || other.confirmation == confirmation)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MaintenanceState&&(identical(other.status, status) || other.status == status)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot)&&(identical(other.selectedBookingId, selectedBookingId) || other.selectedBookingId == selectedBookingId)&&(identical(other.selectedTab, selectedTab) || other.selectedTab == selectedTab)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,snapshot,selectedBookingId,selectedTab,confirmation,failure);
+int get hashCode => Object.hash(runtimeType,status,snapshot,selectedBookingId,selectedTab,failure);
 
 @override
 String toString() {
-  return 'MaintenanceState(status: $status, snapshot: $snapshot, selectedBookingId: $selectedBookingId, selectedTab: $selectedTab, confirmation: $confirmation, failure: $failure)';
+  return 'MaintenanceState(status: $status, snapshot: $snapshot, selectedBookingId: $selectedBookingId, selectedTab: $selectedTab, failure: $failure)';
 }
 
 
@@ -263,7 +261,7 @@ abstract mixin class _$MaintenanceStateCopyWith<$Res> implements $MaintenanceSta
   factory _$MaintenanceStateCopyWith(_MaintenanceState value, $Res Function(_MaintenanceState) _then) = __$MaintenanceStateCopyWithImpl;
 @override @useResult
 $Res call({
- ViewStatus status, MaintenanceSnapshot? snapshot, String? selectedBookingId, MaintenanceTab selectedTab, MaintenanceConfirmation confirmation, AppFailure? failure
+ MaintenanceViewStatus status, MaintenanceSnapshot? snapshot, String? selectedBookingId, MaintenanceTab selectedTab, AppFailure? failure
 });
 
 
@@ -280,14 +278,13 @@ class __$MaintenanceStateCopyWithImpl<$Res>
 
 /// Create a copy of MaintenanceState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? snapshot = freezed,Object? selectedBookingId = freezed,Object? selectedTab = null,Object? confirmation = null,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? snapshot = freezed,Object? selectedBookingId = freezed,Object? selectedTab = null,Object? failure = freezed,}) {
   return _then(_MaintenanceState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as ViewStatus,snapshot: freezed == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
+as MaintenanceViewStatus,snapshot: freezed == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
 as MaintenanceSnapshot?,selectedBookingId: freezed == selectedBookingId ? _self.selectedBookingId : selectedBookingId // ignore: cast_nullable_to_non_nullable
 as String?,selectedTab: null == selectedTab ? _self.selectedTab : selectedTab // ignore: cast_nullable_to_non_nullable
-as MaintenanceTab,confirmation: null == confirmation ? _self.confirmation : confirmation // ignore: cast_nullable_to_non_nullable
-as MaintenanceConfirmation,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as MaintenanceTab,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as AppFailure?,
   ));
 }

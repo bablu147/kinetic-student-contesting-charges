@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kinetic_charges/features/maintenance/presentation/widgets/maintenance_shell.dart';
 import 'package:kinetic_charges/l10n/app_localizations.dart';
 
-enum NotFoundKind { charge, inspection }
+enum NotFoundKind { charge, inspection, route }
 
 class NotFoundScreen extends StatelessWidget {
   const NotFoundScreen({required this.kind, super.key});
@@ -13,9 +13,11 @@ class NotFoundScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final title = kind == NotFoundKind.charge
-        ? localizations.chargeNotFoundTitle
-        : localizations.inspectionNotFoundTitle;
+    final title = switch (kind) {
+      NotFoundKind.charge => localizations.chargeNotFoundTitle,
+      NotFoundKind.inspection => localizations.inspectionNotFoundTitle,
+      NotFoundKind.route => localizations.pageNotFoundTitle,
+    };
     return MaintenanceShell(
       title: title,
       showBack: true,

@@ -105,22 +105,15 @@ final class ChargeCubit extends Cubit<ChargeState> {
     }
   }
 
-  Future<void> _track(
-    AnalyticsEventType type, {
-    required String? bookingId,
-  }) async {
-    try {
-      await _analytics.track(
-        AnalyticsEvent(
-          type: type,
-          chargeId: chargeId,
-          bookingId: bookingId,
-          occurredAt: clock.now(),
-          sourceRoute: '/charges/$chargeId',
-        ),
-      );
-    } on Object {
-      // Analytics must never interrupt a charge decision.
-    }
+  Future<void> _track(AnalyticsEventType type, {required String? bookingId}) {
+    return _analytics.trackSafely(
+      AnalyticsEvent(
+        type: type,
+        chargeId: chargeId,
+        bookingId: bookingId,
+        occurredAt: clock.now(),
+        sourceRoute: '/charges/$chargeId',
+      ),
+    );
   }
 }

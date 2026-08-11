@@ -13,6 +13,9 @@ final class PersistedChargeAction {
   });
 
   factory PersistedChargeAction.fromJson(Map<String, Object?> json) {
+    if (json['version'] != schemaVersion) {
+      throw FormatException('Unsupported charge action payload: $json');
+    }
     return PersistedChargeAction(
       chargeId: json['chargeId']! as String,
       status: ChargeStatus.values.byName(json['status']! as String),
@@ -24,6 +27,9 @@ final class PersistedChargeAction {
     );
   }
 
+  /// The payload schema version this build reads and writes.
+  static const int schemaVersion = 1;
+
   final String chargeId;
   final ChargeStatus status;
   final String? reason;
@@ -31,7 +37,7 @@ final class PersistedChargeAction {
   final TransitionSource transitionSource;
 
   Map<String, Object?> toJson() => {
-    'version': 1,
+    'version': schemaVersion,
     'chargeId': chargeId,
     'status': status.name,
     'reason': reason,
@@ -42,8 +48,6 @@ final class PersistedChargeAction {
 
 abstract interface class ChargeActionStore {
   Future<Map<String, PersistedChargeAction>> readAll();
-
-  Future<PersistedChargeAction?> read(String chargeId);
 
   Future<void> write(PersistedChargeAction action);
 }
@@ -62,22 +66,17 @@ final class SharedPreferencesChargeActionStore implements ChargeActionStore {
     )) {
       final encoded = preferences.getString(key);
       if (encoded == null) continue;
-      final action = PersistedChargeAction.fromJson(
-        jsonDecode(encoded) as Map<String, Object?>,
-      );
-      actions[action.chargeId] = action;
+      try {
+        final action = PersistedChargeAction.fromJson(
+          jsonDecode(encoded) as Map<String, Object?>,
+        );
+        actions[action.chargeId] = action;
+      } on Object {
+        // An unreadable or future-version entry must not break loading; the
+        // charge simply falls back to its seeded state.
+      }
     }
     return Map.unmodifiable(actions);
-  }
-
-  @override
-  Future<PersistedChargeAction?> read(String chargeId) async {
-    final preferences = await SharedPreferences.getInstance();
-    final encoded = preferences.getString('$_prefix$chargeId');
-    if (encoded == null) return null;
-    return PersistedChargeAction.fromJson(
-      jsonDecode(encoded) as Map<String, Object?>,
-    );
   }
 
   @override

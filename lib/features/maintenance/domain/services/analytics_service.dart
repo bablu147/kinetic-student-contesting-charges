@@ -20,12 +20,22 @@ final class AnalyticsEvent {
   final String? bookingId;
   final DateTime occurredAt;
   final String sourceRoute;
-
-  String get name => type.name;
 }
 
 abstract interface class AnalyticsService {
   Future<void> track(AnalyticsEvent event);
+}
+
+extension SafeAnalytics on AnalyticsService {
+  /// Tracking failures are swallowed: analytics must never interrupt a
+  /// charge decision or block evidence review.
+  Future<void> trackSafely(AnalyticsEvent event) async {
+    try {
+      await track(event);
+    } on Object {
+      // Intentionally ignored.
+    }
+  }
 }
 
 final class NoopAnalyticsService implements AnalyticsService {

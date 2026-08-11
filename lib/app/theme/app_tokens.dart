@@ -5,7 +5,6 @@ abstract final class AppTokens {
   static const Color navyDark = Color(0xFF0D244C);
   static const Color canvasLight = Color(0xFFF7F8FA);
   static const Color canvasDark = Color(0xFF10141C);
-  static const Color cardLight = Color(0xFFF1F2F4);
   static const Color cardDark = Color(0xFF1C2430);
   static const Color outstanding = Color(0xFFB3261E);
   static const Color accepted = Color(0xFF087F5B);
@@ -20,6 +19,5 @@ abstract final class AppTokens {
   static const double radius12 = 12;
   static const double radius16 = 16;
 
-  static const Duration motionFast = Duration(milliseconds: 160);
   static const Duration motionStandard = Duration(milliseconds: 260);
 }

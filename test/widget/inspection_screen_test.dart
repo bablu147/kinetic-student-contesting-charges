@@ -118,7 +118,9 @@ void main() {
     );
   });
 
-  testWidgets('renders a safe missing-inspection screen', (tester) async {
+  testWidgets('shows the not-found screen for an unknown inspection', (
+    tester,
+  ) async {
     final repository = FakeMaintenanceRepository();
     addTearDown(repository.dispose);
 

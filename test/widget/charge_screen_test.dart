@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kinetic_charges/features/maintenance/data/analytics/analytics_service.dart';
+import 'package:kinetic_charges/features/maintenance/data/analytics/in_memory_analytics_service.dart';
 import 'package:kinetic_charges/features/maintenance/domain/entities/charge.dart';
 import 'package:kinetic_charges/features/maintenance/presentation/widgets/evidence_viewer.dart';
 
@@ -29,8 +29,9 @@ void main() {
 
     expect(find.text('Item'), findsOneWidget);
     expect(find.text('Wardrobe'), findsOneWidget);
-    expect(find.text('Action'), findsOneWidget);
+    expect(find.text('Type'), findsOneWidget);
     expect(find.text('Replace'), findsOneWidget);
+    expect(find.text('Notes'), findsOneWidget);
     expect(find.text('Amount'), findsOneWidget);
     expect(find.text('£25.00'), findsOneWidget);
     expect(find.textContaining('Aug 24, 2026'), findsOneWidget);
@@ -66,7 +67,7 @@ void main() {
     expect(find.bySemanticsLabel('Close evidence viewer'), findsOneWidget);
     expect(find.bySemanticsLabel('Evidence image 1 of 2'), findsOneWidget);
     expect(
-      analytics.events.map((event) => event.name),
+      analytics.events.map((event) => event.type.name),
       contains('evidenceOpened'),
     );
 
@@ -216,7 +217,7 @@ void main() {
     ),
   ]) {
     testWidgets(
-      'renders truthful read-only detail messaging for ${scenario.status.name}',
+      'shows the read-only status message for ${scenario.status.name}',
       (tester) async {
         final snapshot = buildTestSnapshot();
         final charge = snapshot

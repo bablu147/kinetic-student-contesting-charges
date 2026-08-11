@@ -23,13 +23,18 @@ abstract class MaintenanceSnapshot with _$MaintenanceSnapshot {
   factory MaintenanceSnapshot.fromJson(Map<String, Object?> json) =>
       _$MaintenanceSnapshotFromJson(json);
 
+  /// Charges shown on the Open tab: everything the student may still need to
+  /// act on or pay, matching the hub mock where an accepted charge stays
+  /// visible with its payment banner.
   List<Charge> get activeCharges => charges
       .where((charge) => charge.status != ChargeStatus.resolvedPaid)
       .toList(growable: false);
 
+  /// Charges shown on the History tab: every charge that is no longer
+  /// outstanding, most recent decision first, including the contest reason.
   List<Charge> get historyCharges {
     final history = charges
-        .where((charge) => charge.status == ChargeStatus.resolvedPaid)
+        .where((charge) => charge.status != ChargeStatus.outstanding)
         .toList();
     history.sort(
       (left, right) => _transitionDate(right).compareTo(_transitionDate(left)),

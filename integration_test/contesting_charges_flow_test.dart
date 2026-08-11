@@ -38,8 +38,12 @@ void main() {
     await tester.tap(submit);
     await tester.pumpAndSettle();
 
+    expect(find.text('Maintenance Hub'), findsOneWidget);
     expect(find.text('Contested'), findsOneWidget);
-    expect(find.textContaining('review your contest'), findsOneWidget);
+    expect(
+      find.textContaining('We will review it and get back to you'),
+      findsOneWidget,
+    );
     expect(
       find.text('The wardrobe was damaged before my arrival.'),
       findsOneWidget,

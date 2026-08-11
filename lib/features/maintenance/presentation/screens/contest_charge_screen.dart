@@ -24,6 +24,13 @@ class ContestChargeScreen extends StatelessWidget {
               current.loadStatus == ContestChargeLoadStatus.ineligible),
       listener: (context, state) {
         if (state.status == SubmissionStatus.success) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(localizations.contestedConfirmationMessage),
+              ),
+            );
           context.go('/maintenance');
         } else if (state.loadStatus == ContestChargeLoadStatus.ineligible) {
           context.go('/charges/$chargeId');
@@ -36,13 +43,11 @@ class ContestChargeScreen extends StatelessWidget {
         final child = switch (state.loadStatus) {
           ContestChargeLoadStatus.initial ||
           ContestChargeLoadStatus.loading ||
-          ContestChargeLoadStatus.ineligible => const AsyncPanel.loading(),
+          ContestChargeLoadStatus.ineligible ||
+          ContestChargeLoadStatus.notFound => const AsyncPanel.loading(),
           ContestChargeLoadStatus.failure => AsyncPanel.error(
             message: localizations.chargeLoadFailure,
             onRetry: context.read<ContestChargeCubit>().load,
-          ),
-          ContestChargeLoadStatus.notFound => throw StateError(
-            'Handled before the contest shell is built.',
           ),
           ContestChargeLoadStatus.eligible => _ContestForm(state: state),
         };

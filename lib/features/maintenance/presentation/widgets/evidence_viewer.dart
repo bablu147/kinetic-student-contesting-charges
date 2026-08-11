@@ -51,19 +51,15 @@ class EvidenceRail extends StatelessWidget {
               child: InkWell(
                 borderRadius: BorderRadius.circular(AppTokens.radius12),
                 onTap: () async {
-                  try {
-                    await context.read<AnalyticsService>().track(
-                      AnalyticsEvent(
-                        type: AnalyticsEventType.evidenceOpened,
-                        chargeId: chargeId,
-                        bookingId: bookingId,
-                        occurredAt: context.read<AppClock>().now(),
-                        sourceRoute: '/charges/$chargeId',
-                      ),
-                    );
-                  } on Object {
-                    // Analytics must never prevent evidence review.
-                  }
+                  await context.read<AnalyticsService>().trackSafely(
+                    AnalyticsEvent(
+                      type: AnalyticsEventType.evidenceOpened,
+                      chargeId: chargeId,
+                      bookingId: bookingId,
+                      occurredAt: context.read<AppClock>().now(),
+                      sourceRoute: '/charges/$chargeId',
+                    ),
+                  );
                   if (context.mounted) {
                     await showEvidenceViewer(
                       context,
@@ -137,11 +133,38 @@ class EvidenceViewer extends StatefulWidget {
 
 class _EvidenceViewerState extends State<EvidenceViewer> {
   late int _index;
+  final TransformationController _transformation = TransformationController();
+  TapDownDetails? _lastTapDown;
 
   @override
   void initState() {
     super.initState();
     _index = widget.initialIndex;
+  }
+
+  @override
+  void dispose() {
+    _transformation.dispose();
+    super.dispose();
+  }
+
+  /// Pinch zoom works natively on touch screens; double tap (or double click
+  /// with a mouse on web) toggles between fitted and 2.5x around the pointer.
+  void _toggleZoom() {
+    if (!_transformation.value.isIdentity()) {
+      _transformation.value = Matrix4.identity();
+      return;
+    }
+    const scale = 2.5;
+    final position = _lastTapDown?.localPosition ?? Offset.zero;
+    _transformation.value = Matrix4.identity()
+      ..translateByDouble(
+        -position.dx * (scale - 1),
+        -position.dy * (scale - 1),
+        0,
+        1,
+      )
+      ..scaleByDouble(scale, scale, 1, 1);
   }
 
   @override
@@ -179,24 +202,29 @@ class _EvidenceViewerState extends State<EvidenceViewer> {
               Center(
                 child: Hero(
                   tag: 'evidence-$path',
-                  child: InteractiveViewer(
-                    key: ValueKey(path),
-                    minScale: 1,
-                    maxScale: 4,
-                    child: Image.asset(
-                      path,
-                      fit: BoxFit.contain,
-                      semanticLabel: imageLabel,
-                      errorBuilder: (context, error, stackTrace) =>
-                          _EvidenceUnavailable(
-                            label: localizations
-                                .evidenceImageUnavailableSemantics(
-                                  _index + 1,
-                                  widget.assetPaths.length,
-                                ),
-                            width: 240,
-                            height: 180,
-                          ),
+                  child: GestureDetector(
+                    onDoubleTapDown: (details) => _lastTapDown = details,
+                    onDoubleTap: _toggleZoom,
+                    child: InteractiveViewer(
+                      key: ValueKey(path),
+                      transformationController: _transformation,
+                      minScale: 1,
+                      maxScale: 4,
+                      child: Image.asset(
+                        path,
+                        fit: BoxFit.contain,
+                        semanticLabel: imageLabel,
+                        errorBuilder: (context, error, stackTrace) =>
+                            _EvidenceUnavailable(
+                              label: localizations
+                                  .evidenceImageUnavailableSemantics(
+                                    _index + 1,
+                                    widget.assetPaths.length,
+                                  ),
+                              width: 240,
+                              height: 180,
+                            ),
+                      ),
                     ),
                   ),
                 ),
@@ -248,10 +276,12 @@ class _EvidenceViewerState extends State<EvidenceViewer> {
   }
 
   void _next() {
+    _transformation.value = Matrix4.identity();
     setState(() => _index = (_index + 1) % widget.assetPaths.length);
   }
 
   void _previous() {
+    _transformation.value = Matrix4.identity();
     setState(
       () => _index =
           (_index - 1 + widget.assetPaths.length) % widget.assetPaths.length,

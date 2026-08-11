@@ -25,7 +25,14 @@ class ChargeScreen extends StatelessWidget {
       listenWhen: (previous, current) =>
           previous.status != current.status &&
           current.status == ChargeViewStatus.success,
-      listener: (context, state) => context.go('/maintenance'),
+      listener: (context, state) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(localizations.acceptedConfirmationMessage)),
+          );
+        context.go('/maintenance');
+      },
       builder: (context, state) {
         if (state.failure is ChargeNotFoundFailure) {
           return const NotFoundScreen(kind: NotFoundKind.charge);
@@ -148,7 +155,7 @@ class _DetailsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final action = switch (charge.type) {
+    final type = switch (charge.type) {
       ChargeType.replace => localizations.replaceChargeType,
       ChargeType.repair => localizations.repairChargeType,
       ChargeType.clean => localizations.cleanChargeType,
@@ -167,8 +174,14 @@ class _DetailsPanel extends StatelessWidget {
             const Divider(height: AppTokens.space24),
             _ReadOnlyField(
               icon: Icons.build_outlined,
-              label: localizations.actionFieldLabel,
-              value: action,
+              label: localizations.typeFieldLabel,
+              value: type,
+            ),
+            const Divider(height: AppTokens.space24),
+            _ReadOnlyField(
+              icon: Icons.notes_rounded,
+              label: localizations.notesFieldLabel,
+              value: charge.notes,
             ),
             const Divider(height: AppTokens.space24),
             _ReadOnlyField(
@@ -176,12 +189,6 @@ class _DetailsPanel extends StatelessWidget {
               label: localizations.amountFieldLabel,
               value: amount,
               emphasize: true,
-            ),
-            const Divider(height: AppTokens.space24),
-            _ReadOnlyField(
-              icon: Icons.notes_rounded,
-              label: localizations.detailsFieldLabel,
-              value: charge.notes,
             ),
           ],
         ),
@@ -273,6 +280,9 @@ class _DecisionActions extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final localizations = AppLocalizations.of(context)!;
+    final contestColor = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFFFB4AB)
+        : AppTokens.outstanding;
     return Semantics(
       liveRegion: isSubmitting,
       label: isSubmitting ? localizations.acceptingChargeSemantics : null,
@@ -280,6 +290,10 @@ class _DecisionActions extends StatelessWidget {
         children: [
           Expanded(
             child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: contestColor,
+                side: BorderSide(color: contestColor, width: 1.5),
+              ),
               onPressed: isSubmitting
                   ? null
                   : () => context.go('/charges/${charge.id}/contest'),

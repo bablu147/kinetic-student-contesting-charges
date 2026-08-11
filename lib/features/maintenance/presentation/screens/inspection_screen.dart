@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:kinetic_charges/app/theme/app_tokens.dart';
 import 'package:kinetic_charges/features/maintenance/application/maintenance/maintenance_bloc.dart';
 import 'package:kinetic_charges/features/maintenance/domain/entities/charge.dart';
@@ -22,15 +23,15 @@ class InspectionScreen extends StatelessWidget {
     final localizations = AppLocalizations.of(context)!;
     return BlocBuilder<MaintenanceBloc, MaintenanceState>(
       builder: (context, state) {
-        if (state.status == ViewStatus.initial ||
-            state.status == ViewStatus.loading) {
+        if (state.status == MaintenanceViewStatus.initial ||
+            state.status == MaintenanceViewStatus.loading) {
           return MaintenanceShell(
             title: localizations.inspectionTitle,
             showBack: true,
             child: const AsyncPanel.loading(),
           );
         }
-        if (state.status == ViewStatus.failure) {
+        if (state.status == MaintenanceViewStatus.failure) {
           return MaintenanceShell(
             title: localizations.inspectionTitle,
             showBack: true,
@@ -62,11 +63,18 @@ class InspectionScreen extends StatelessWidget {
         final charges = snapshot.activeCharges
             .where((charge) => charge.inspectionId == inspection.id)
             .toList(growable: false);
+        final chargesById = {
+          for (final charge in snapshot.charges) charge.id: charge,
+        };
 
         return MaintenanceShell(
           title: title,
           showBack: true,
-          child: _InspectionContent(inspection: inspection, charges: charges),
+          child: _InspectionContent(
+            inspection: inspection,
+            charges: charges,
+            chargesById: chargesById,
+          ),
         );
       },
     );
@@ -74,10 +82,15 @@ class InspectionScreen extends StatelessWidget {
 }
 
 class _InspectionContent extends StatelessWidget {
-  const _InspectionContent({required this.inspection, required this.charges});
+  const _InspectionContent({
+    required this.inspection,
+    required this.charges,
+    required this.chargesById,
+  });
 
   final Inspection inspection;
   final List<Charge> charges;
+  final Map<String, Charge> chargesById;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +122,10 @@ class _InspectionContent extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final general = _GeneralSection(inspection: inspection);
-              final actions = _ActionSection(inspection: inspection);
+              final actions = _ActionSection(
+                inspection: inspection,
+                chargesById: chargesById,
+              );
               final updates = _UpdateSection(inspection: inspection);
               if (constraints.maxWidth >= 960) {
                 return Row(
@@ -167,26 +183,35 @@ class _GeneralSection extends StatelessWidget {
 }
 
 class _ActionSection extends StatelessWidget {
-  const _ActionSection({required this.inspection});
+  const _ActionSection({required this.inspection, required this.chargesById});
 
   final Inspection inspection;
+  final Map<String, Charge> chargesById;
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toLanguageTag();
     return _InspectionSection(
       title: localizations.itemActionsSectionTitle,
       emptyMessage: localizations.noItemActions,
       children: inspection.itemActions
-          .map(
-            (action) => InspectionActionCard(
+          .map((action) {
+            final charge = chargesById[action.chargeId];
+            return InspectionActionCard(
               key: Key('inspection-action-${action.id}'),
               action: action,
+              chargeAmount: charge == null
+                  ? null
+                  : NumberFormat.simpleCurrency(
+                      name: charge.currencyCode,
+                      locale: locale,
+                    ).format(charge.amountMinor / 100),
               onTap: action.chargeId == null
                   ? null
                   : () => context.go('/charges/${action.chargeId}'),
-            ),
-          )
+            );
+          })
           .toList(growable: false),
     );
   }

@@ -3,17 +3,14 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:kinetic_charges/core/errors/app_failure.dart';
-import 'package:kinetic_charges/features/maintenance/domain/entities/charge.dart';
 import 'package:kinetic_charges/features/maintenance/domain/entities/maintenance_snapshot.dart';
 import 'package:kinetic_charges/features/maintenance/domain/repositories/maintenance_repository.dart';
 
 part 'maintenance_bloc.freezed.dart';
 
-enum ViewStatus { initial, loading, success, failure }
+enum MaintenanceViewStatus { initial, loading, success, failure }
 
 enum MaintenanceTab { open, history }
-
-enum MaintenanceConfirmation { none, accepted, contested }
 
 sealed class MaintenanceEvent {
   const MaintenanceEvent();
@@ -39,10 +36,6 @@ final class MaintenanceTabSelected extends MaintenanceEvent {
   final MaintenanceTab tab;
 }
 
-final class MaintenanceConfirmationCleared extends MaintenanceEvent {
-  const MaintenanceConfirmationCleared();
-}
-
 final class _MaintenanceSnapshotReceived extends MaintenanceEvent {
   const _MaintenanceSnapshotReceived(this.snapshot);
 
@@ -52,11 +45,10 @@ final class _MaintenanceSnapshotReceived extends MaintenanceEvent {
 @freezed
 abstract class MaintenanceState with _$MaintenanceState {
   const factory MaintenanceState({
-    @Default(ViewStatus.initial) ViewStatus status,
+    @Default(MaintenanceViewStatus.initial) MaintenanceViewStatus status,
     MaintenanceSnapshot? snapshot,
     String? selectedBookingId,
     @Default(MaintenanceTab.open) MaintenanceTab selectedTab,
-    @Default(MaintenanceConfirmation.none) MaintenanceConfirmation confirmation,
     AppFailure? failure,
   }) = _MaintenanceState;
 }
@@ -67,7 +59,6 @@ final class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
     on<MaintenanceRefreshRequested>(_onRefreshRequested);
     on<MaintenanceBookingSelected>(_onBookingSelected);
     on<MaintenanceTabSelected>(_onTabSelected);
-    on<MaintenanceConfirmationCleared>(_onConfirmationCleared);
     on<_MaintenanceSnapshotReceived>(_onSnapshotReceived);
   }
 
@@ -78,12 +69,12 @@ final class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
     MaintenanceStarted event,
     Emitter<MaintenanceState> emit,
   ) async {
-    emit(state.copyWith(status: ViewStatus.loading, failure: null));
+    emit(state.copyWith(status: MaintenanceViewStatus.loading, failure: null));
     try {
       final snapshot = await _repository.load();
       emit(
         state.copyWith(
-          status: ViewStatus.success,
+          status: MaintenanceViewStatus.success,
           snapshot: snapshot,
           selectedBookingId: snapshot.bookings.firstOrNull?.id,
           failure: null,
@@ -94,11 +85,13 @@ final class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
         (snapshot) => add(_MaintenanceSnapshotReceived(snapshot)),
       );
     } on AppFailure catch (failure) {
-      emit(state.copyWith(status: ViewStatus.failure, failure: failure));
+      emit(
+        state.copyWith(status: MaintenanceViewStatus.failure, failure: failure),
+      );
     } on Object catch (error) {
       emit(
         state.copyWith(
-          status: ViewStatus.failure,
+          status: MaintenanceViewStatus.failure,
           failure: UnexpectedFailure(error),
         ),
       );
@@ -113,11 +106,13 @@ final class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
       final snapshot = await _repository.load();
       _applySnapshot(snapshot, emit);
     } on AppFailure catch (failure) {
-      emit(state.copyWith(status: ViewStatus.failure, failure: failure));
+      emit(
+        state.copyWith(status: MaintenanceViewStatus.failure, failure: failure),
+      );
     } on Object catch (error) {
       emit(
         state.copyWith(
-          status: ViewStatus.failure,
+          status: MaintenanceViewStatus.failure,
           failure: UnexpectedFailure(error),
         ),
       );
@@ -139,13 +134,6 @@ final class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
     emit(state.copyWith(selectedTab: event.tab));
   }
 
-  void _onConfirmationCleared(
-    MaintenanceConfirmationCleared event,
-    Emitter<MaintenanceState> emit,
-  ) {
-    emit(state.copyWith(confirmation: MaintenanceConfirmation.none));
-  }
-
   void _onSnapshotReceived(
     _MaintenanceSnapshotReceived event,
     Emitter<MaintenanceState> emit,
@@ -163,33 +151,14 @@ final class MaintenanceBloc extends Bloc<MaintenanceEvent, MaintenanceState> {
         snapshot.findBookingById(state.selectedBookingId!) != null;
     emit(
       state.copyWith(
-        status: ViewStatus.success,
+        status: MaintenanceViewStatus.success,
         snapshot: snapshot,
         selectedBookingId: selectedStillExists
             ? state.selectedBookingId
             : snapshot.bookings.firstOrNull?.id,
-        confirmation: _transitionConfirmation(state.snapshot, snapshot),
         failure: null,
       ),
     );
-  }
-
-  MaintenanceConfirmation _transitionConfirmation(
-    MaintenanceSnapshot? previous,
-    MaintenanceSnapshot next,
-  ) {
-    if (previous == null) return MaintenanceConfirmation.none;
-    for (final charge in next.charges) {
-      final oldStatus = previous.findChargeById(charge.id)?.status;
-      if (oldStatus == charge.status) continue;
-      if (charge.status == ChargeStatus.accepted) {
-        return MaintenanceConfirmation.accepted;
-      }
-      if (charge.status == ChargeStatus.contested) {
-        return MaintenanceConfirmation.contested;
-      }
-    }
-    return MaintenanceConfirmation.none;
   }
 
   @override

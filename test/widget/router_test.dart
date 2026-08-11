@@ -22,7 +22,9 @@ void main() {
     expect(find.text('Wardrobe'), findsOneWidget);
   });
 
-  testWidgets('renders a safe screen for an unknown charge', (tester) async {
+  testWidgets('shows the not-found screen for an unknown charge', (
+    tester,
+  ) async {
     final repository = FakeMaintenanceRepository();
     addTearDown(repository.dispose);
 
@@ -35,7 +37,7 @@ void main() {
     expect(find.text('Back to Maintenance'), findsOneWidget);
   });
 
-  testWidgets('renders a safe screen for an unknown direct contest URL', (
+  testWidgets('shows the not-found screen for an unknown contest URL', (
     tester,
   ) async {
     final repository = FakeMaintenanceRepository();

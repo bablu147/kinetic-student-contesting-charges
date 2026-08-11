@@ -133,7 +133,7 @@ abstract class AppLocalizations {
   /// No description provided for @outsideDemoMessage.
   ///
   /// In en, this message translates to:
-  /// **'This area is outside the Contesting Charges demonstration.'**
+  /// **'This part of the app isn\'t included in this demo.'**
   String get outsideDemoMessage;
 
   /// No description provided for @backAction.
@@ -265,7 +265,7 @@ abstract class AppLocalizations {
   /// No description provided for @outstandingBannerBody.
   ///
   /// In en, this message translates to:
-  /// **'Review this charge by {deadline}. If you do nothing, it will be accepted automatically.'**
+  /// **'A charge has been added to your account. Please review and pay this by {deadline}.'**
   String outstandingBannerBody(String deadline);
 
   /// No description provided for @acceptedBannerTitle.
@@ -277,7 +277,7 @@ abstract class AppLocalizations {
   /// No description provided for @acceptedBannerBody.
   ///
   /// In en, this message translates to:
-  /// **'This charge has been added to your statement to pay.'**
+  /// **'Thank you for accepting this charge. Please go to your statement to pay.'**
   String get acceptedBannerBody;
 
   /// No description provided for @contestedBannerTitle.
@@ -289,20 +289,8 @@ abstract class AppLocalizations {
   /// No description provided for @contestedBannerBody.
   ///
   /// In en, this message translates to:
-  /// **'The accommodation team will review your contest and contact you.'**
+  /// **'Your contest has been submitted. We will review it and get back to you.'**
   String get contestedBannerBody;
-
-  /// No description provided for @resolvedBannerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment complete'**
-  String get resolvedBannerTitle;
-
-  /// No description provided for @resolvedBannerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This charge has been resolved and paid.'**
-  String get resolvedBannerBody;
 
   /// No description provided for @chargeSummarySemantics.
   ///
@@ -340,16 +328,10 @@ abstract class AppLocalizations {
   /// **'Completed {date}'**
   String inventoryCompletedOn(String date);
 
-  /// No description provided for @inspectionSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{type} inspection · {date}'**
-  String inspectionSummary(String type, String date);
-
   /// No description provided for @taskReference.
   ///
   /// In en, this message translates to:
-  /// **'Task {reference}'**
+  /// **'Task ID: #{reference}'**
   String taskReference(String reference);
 
   /// No description provided for @taskRaisedOn.
@@ -357,6 +339,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Raised {date}'**
   String taskRaisedOn(String date);
+
+  /// No description provided for @completedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completedStatus;
+
+  /// No description provided for @acceptedConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge accepted and added to your statement'**
+  String get acceptedConfirmationMessage;
+
+  /// No description provided for @contestedConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contest has been submitted'**
+  String get contestedConfirmationMessage;
 
   /// No description provided for @newTaskStatus.
   ///
@@ -442,6 +442,12 @@ abstract class AppLocalizations {
   /// **'No action required'**
   String get noActionRequiredLabel;
 
+  /// No description provided for @chargeAmountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge: {amount}'**
+  String chargeAmountLine(String amount);
+
   /// No description provided for @inspectionEvidenceSemantics.
   ///
   /// In en, this message translates to:
@@ -495,6 +501,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Charge not found'**
   String get chargeNotFoundTitle;
+
+  /// No description provided for @pageNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get pageNotFoundTitle;
 
   /// No description provided for @notFoundBody.
   ///
@@ -550,11 +562,11 @@ abstract class AppLocalizations {
   /// **'Item'**
   String get itemFieldLabel;
 
-  /// No description provided for @actionFieldLabel.
+  /// No description provided for @typeFieldLabel.
   ///
   /// In en, this message translates to:
-  /// **'Action'**
-  String get actionFieldLabel;
+  /// **'Type'**
+  String get typeFieldLabel;
 
   /// No description provided for @amountFieldLabel.
   ///
@@ -562,11 +574,11 @@ abstract class AppLocalizations {
   /// **'Amount'**
   String get amountFieldLabel;
 
-  /// No description provided for @detailsFieldLabel.
+  /// No description provided for @notesFieldLabel.
   ///
   /// In en, this message translates to:
-  /// **'Details'**
-  String get detailsFieldLabel;
+  /// **'Notes'**
+  String get notesFieldLabel;
 
   /// No description provided for @evidenceSectionTitle.
   ///

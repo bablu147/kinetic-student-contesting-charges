@@ -59,7 +59,10 @@ void main() {
     expect(repository.contestCommandCount, 1);
     expect(find.text('Maintenance Hub'), findsOneWidget);
     expect(find.text('Contested'), findsOneWidget);
-    expect(find.textContaining('review your contest'), findsOneWidget);
+    expect(
+      find.textContaining('We will review it and get back to you'),
+      findsOneWidget,
+    );
     expect(
       find.text('The damage was present before I arrived.'),
       findsOneWidget,

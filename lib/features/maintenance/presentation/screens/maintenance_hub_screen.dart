@@ -29,15 +29,15 @@ class MaintenanceHubScreen extends StatelessWidget {
       child: BlocBuilder<MaintenanceBloc, MaintenanceState>(
         builder: (context, state) {
           return switch (state.status) {
-            ViewStatus.initial ||
-            ViewStatus.loading => const AsyncPanel.loading(),
-            ViewStatus.failure => AsyncPanel.error(
+            MaintenanceViewStatus.initial ||
+            MaintenanceViewStatus.loading => const AsyncPanel.loading(),
+            MaintenanceViewStatus.failure => AsyncPanel.error(
               message: localizations.maintenanceLoadFailure,
               onRetry: () => context.read<MaintenanceBloc>().add(
                 const MaintenanceRefreshRequested(),
               ),
             ),
-            ViewStatus.success => _HubContent(state: state),
+            MaintenanceViewStatus.success => _HubContent(state: state),
           };
         },
       ),
@@ -122,7 +122,7 @@ class _HubContent extends StatelessWidget {
                       StatusBanner(
                         charge: activeCharges.first,
                         onAction: () =>
-                            _openCharge(context, activeCharges.first),
+                            _onBannerAction(context, activeCharges.first),
                       ),
                       const SizedBox(height: AppTokens.space24),
                     ],
@@ -223,7 +223,7 @@ class _OpenRightColumn extends StatelessWidget {
         if (activeCharges.isNotEmpty) ...[
           StatusBanner(
             charge: activeCharges.first,
-            onAction: () => _openCharge(context, activeCharges.first),
+            onAction: () => _onBannerAction(context, activeCharges.first),
           ),
           const SizedBox(height: AppTokens.space24),
         ],
@@ -430,6 +430,16 @@ class _Section extends StatelessWidget {
 
 void _openCharge(BuildContext context, Charge charge) {
   context.go('/charges/${charge.id}');
+}
+
+void _onBannerAction(BuildContext context, Charge charge) {
+  // The accepted banner's Pay action leads to the statement, which is out of
+  // scope for this module; every other state opens the charge itself.
+  if (charge.status == ChargeStatus.accepted) {
+    _showOutsideDemoMessage(context);
+  } else {
+    _openCharge(context, charge);
+  }
 }
 
 void _showOutsideDemoMessage(BuildContext context) {

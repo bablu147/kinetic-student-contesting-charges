@@ -18,6 +18,4 @@ abstract class Booking with _$Booking {
 
   factory Booking.fromJson(Map<String, Object?> json) =>
       _$BookingFromJson(json);
-
-  String get location => '$propertyName > $room > $propertyCode';
 }

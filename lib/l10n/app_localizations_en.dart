@@ -28,7 +28,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get outsideDemoMessage =>
-      'This area is outside the Contesting Charges demonstration.';
+      'This part of the app isn\'t included in this demo.';
 
   @override
   String get backAction => 'Back';
@@ -98,7 +98,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String outstandingBannerBody(String deadline) {
-    return 'Review this charge by $deadline. If you do nothing, it will be accepted automatically.';
+    return 'A charge has been added to your account. Please review and pay this by $deadline.';
   }
 
   @override
@@ -106,20 +106,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acceptedBannerBody =>
-      'This charge has been added to your statement to pay.';
+      'Thank you for accepting this charge. Please go to your statement to pay.';
 
   @override
   String get contestedBannerTitle => 'Contest submitted';
 
   @override
   String get contestedBannerBody =>
-      'The accommodation team will review your contest and contact you.';
-
-  @override
-  String get resolvedBannerTitle => 'Payment complete';
-
-  @override
-  String get resolvedBannerBody => 'This charge has been resolved and paid.';
+      'Your contest has been submitted. We will review it and get back to you.';
 
   @override
   String chargeSummarySemantics(String status, String item, String amount) {
@@ -144,19 +138,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String inspectionSummary(String type, String date) {
-    return '$type inspection · $date';
-  }
-
-  @override
   String taskReference(String reference) {
-    return 'Task $reference';
+    return 'Task ID: #$reference';
   }
 
   @override
   String taskRaisedOn(String date) {
     return 'Raised $date';
   }
+
+  @override
+  String get completedStatus => 'Completed';
+
+  @override
+  String get acceptedConfirmationMessage =>
+      'Charge accepted and added to your statement';
+
+  @override
+  String get contestedConfirmationMessage => 'Your contest has been submitted';
 
   @override
   String get newTaskStatus => 'New';
@@ -201,6 +200,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noActionRequiredLabel => 'No action required';
 
   @override
+  String chargeAmountLine(String amount) {
+    return 'Charge: $amount';
+  }
+
+  @override
   String inspectionEvidenceSemantics(String item) {
     return 'Evidence for $item';
   }
@@ -231,6 +235,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chargeNotFoundTitle => 'Charge not found';
+
+  @override
+  String get pageNotFoundTitle => 'Page not found';
 
   @override
   String get notFoundBody =>
@@ -264,13 +271,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemFieldLabel => 'Item';
 
   @override
-  String get actionFieldLabel => 'Action';
+  String get typeFieldLabel => 'Type';
 
   @override
   String get amountFieldLabel => 'Amount';
 
   @override
-  String get detailsFieldLabel => 'Details';
+  String get notesFieldLabel => 'Notes';
 
   @override
   String get evidenceSectionTitle => 'Evidence';

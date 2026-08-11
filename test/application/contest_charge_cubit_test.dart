@@ -51,7 +51,7 @@ void main() {
     );
 
     blocTest<ContestChargeCubit, ContestChargeState>(
-      'loads a missing charge into a safe not-found state',
+      'reports not-found when the charge id is unknown',
       build: () =>
           ContestChargeCubit(FakeMaintenanceRepository(), chargeId: 'missing'),
       act: (cubit) => cubit.load(),
@@ -138,54 +138,47 @@ void main() {
       ],
     );
 
-    test(
-      'emits a real optimistic contest then uses normalized repository data',
-      () async {
-        final gate = Completer<void>();
-        final repository = FakeMaintenanceRepository(contestCommandGate: gate);
-        final optimisticAt = DateTime.utc(2026, 8, 10, 9);
-        final cubit = ContestChargeCubit(
-          repository,
-          chargeId: 'charge-001',
-          clock: FixedClock(optimisticAt),
-        );
-        await cubit.load();
-        cubit.reasonChanged('  The damage predates my booking.  ');
+    test('emits an optimistic contest then applies repository data', () async {
+      final gate = Completer<void>();
+      final repository = FakeMaintenanceRepository(contestCommandGate: gate);
+      final optimisticAt = DateTime.utc(2026, 8, 10, 9);
+      final cubit = ContestChargeCubit(
+        repository,
+        chargeId: 'charge-001',
+        clock: FixedClock(optimisticAt),
+      );
+      await cubit.load();
+      cubit.reasonChanged('  The damage predates my booking.  ');
 
-        final submission = cubit.submit();
-        await Future<void>.delayed(Duration.zero);
+      final submission = cubit.submit();
+      await Future<void>.delayed(Duration.zero);
 
-        expect(cubit.state.status, SubmissionStatus.submitting);
-        expect(cubit.state.isOptimisticallyContested, isTrue);
-        expect(cubit.state.charge?.status, ChargeStatus.contested);
-        expect(
-          cubit.state.charge?.contestReason,
-          'The damage predates my booking.',
-        );
-        expect(cubit.state.charge?.transitionedAt, optimisticAt);
-        expect(cubit.state.charge?.transitionSource, TransitionSource.student);
-        expect(
-          repository.snapshot.findChargeById('charge-001')?.status,
-          ChargeStatus.outstanding,
-        );
+      expect(cubit.state.status, SubmissionStatus.submitting);
+      expect(cubit.state.charge?.status, ChargeStatus.contested);
+      expect(
+        cubit.state.charge?.contestReason,
+        'The damage predates my booking.',
+      );
+      expect(cubit.state.charge?.transitionedAt, optimisticAt);
+      expect(cubit.state.charge?.transitionSource, TransitionSource.student);
+      expect(
+        repository.snapshot.findChargeById('charge-001')?.status,
+        ChargeStatus.outstanding,
+      );
 
-        gate.complete();
-        await submission;
+      gate.complete();
+      await submission;
 
-        expect(cubit.state.status, SubmissionStatus.success);
-        expect(cubit.state.charge?.status, ChargeStatus.contested);
-        expect(
-          cubit.state.charge?.contestReason,
-          'The damage predates my booking.',
-        );
-        expect(
-          cubit.state.charge?.transitionedAt,
-          DateTime.utc(2026, 8, 10, 12),
-        );
-        await cubit.close();
-        await repository.dispose();
-      },
-    );
+      expect(cubit.state.status, SubmissionStatus.success);
+      expect(cubit.state.charge?.status, ChargeStatus.contested);
+      expect(
+        cubit.state.charge?.contestReason,
+        'The damage predates my booking.',
+      );
+      expect(cubit.state.charge?.transitionedAt, DateTime.utc(2026, 8, 10, 12));
+      await cubit.close();
+      await repository.dispose();
+    });
 
     test(
       'rolls back the optimistic charge and retains reason on failure',
@@ -211,7 +204,6 @@ void main() {
         await submission;
 
         expect(cubit.state.status, SubmissionStatus.failure);
-        expect(cubit.state.isOptimisticallyContested, isFalse);
         expect(cubit.state.charge?.status, ChargeStatus.outstanding);
         expect(cubit.state.charge?.contestReason, isNull);
         expect(cubit.state.reason, 'My roommate caused this damage.');

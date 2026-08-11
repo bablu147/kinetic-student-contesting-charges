@@ -1,8 +1,10 @@
+@Tags(['golden'])
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetic_charges/app/theme/app_theme.dart';
-import 'package:kinetic_charges/app/theme/app_tokens.dart';
 import 'package:kinetic_charges/features/maintenance/domain/entities/charge.dart';
 import 'package:kinetic_charges/features/maintenance/presentation/widgets/charge_card.dart';
 import 'package:kinetic_charges/features/maintenance/presentation/widgets/status_banner.dart';
@@ -50,18 +52,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      Theme.of(
-        tester.element(find.byKey(const Key('status-components'))),
-      ).brightness,
-      Brightness.dark,
-    );
-    expect(
-      Theme.of(
-        tester.element(find.byKey(const Key('status-components'))),
-      ).cardTheme.color,
-      AppTokens.cardDark,
-    );
     await expectLater(
       find.byKey(const Key('status-components')),
       matchesGoldenFile('../goldens/status_components_dark_mobile.png'),

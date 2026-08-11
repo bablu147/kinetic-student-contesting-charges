@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kinetic_charges/core/clock/app_clock.dart';
 import 'package:kinetic_charges/features/maintenance/application/charge/charge_cubit.dart';
 import 'package:kinetic_charges/features/maintenance/application/contest/contest_charge_cubit.dart';
-import 'package:kinetic_charges/features/maintenance/data/analytics/analytics_service.dart';
+import 'package:kinetic_charges/features/maintenance/data/analytics/in_memory_analytics_service.dart';
 import 'package:kinetic_charges/features/maintenance/domain/services/analytics_service.dart';
 
 import '../helpers/fake_maintenance_repository.dart';
@@ -40,7 +40,7 @@ void main() {
         await cubit.load();
         await cubit.accept();
 
-        expect(analytics.events.map((event) => event.name), [
+        expect(analytics.events.map((event) => event.type.name), [
           'chargeViewed',
           'chargeAccepted',
         ]);
@@ -68,7 +68,7 @@ void main() {
       repository.commandFailure = false;
       await cubit.submit();
 
-      expect(analytics.events.map((event) => event.name), [
+      expect(analytics.events.map((event) => event.type.name), [
         'retryRequested',
         'chargeContested',
       ]);

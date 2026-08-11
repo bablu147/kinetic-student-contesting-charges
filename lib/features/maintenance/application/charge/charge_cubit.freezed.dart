@@ -221,7 +221,7 @@ return $default(_that.status,_that.charge,_that.failure);case _:
 
 class _ChargeState implements ChargeState {
   const _ChargeState({this.status = ChargeViewStatus.initial, this.charge, this.failure});
-
+  
 
 @override@JsonKey() final  ChargeViewStatus status;
 @override final  Charge? charge;

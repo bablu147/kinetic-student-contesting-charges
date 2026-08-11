@@ -50,6 +50,8 @@ class InventoryCard extends StatelessWidget {
       icon: Icons.inventory_2_outlined,
       title: report.title,
       subtitle: localizations.inventoryCompletedOn(date),
+      statusLabel: localizations.completedStatus,
+      linkLabel: localizations.viewReportAction,
       onTap: onTap,
     );
   }
@@ -74,11 +76,10 @@ class InspectionCard extends StatelessWidget {
     };
     return _LinkedCard(
       icon: Icons.fact_check_outlined,
-      title: localizations.inspectionSummary(
-        type,
-        _formatDate(context, inspection.inspectedOn),
-      ),
-      subtitle: localizations.viewReportAction,
+      title: type,
+      subtitle: _formatDate(context, inspection.inspectedOn),
+      statusLabel: localizations.completedStatus,
+      showChevron: true,
       onTap: onTap,
     );
   }
@@ -134,6 +135,13 @@ class TaskCard extends StatelessWidget {
             Text(task.notes),
             const SizedBox(height: AppTokens.space8),
             Text(
+              task.location,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppTokens.space4),
+            Text(
               localizations.taskRaisedOn(_formatDate(context, task.raisedOn)),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -188,9 +196,15 @@ class InspectionNoteCard extends StatelessWidget {
 }
 
 class InspectionActionCard extends StatelessWidget {
-  const InspectionActionCard({required this.action, this.onTap, super.key});
+  const InspectionActionCard({
+    required this.action,
+    this.chargeAmount,
+    this.onTap,
+    super.key,
+  });
 
   final InspectionItemAction action;
+  final String? chargeAmount;
   final VoidCallback? onTap;
 
   @override
@@ -268,6 +282,15 @@ class InspectionActionCard extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
+                if (chargeAmount != null) ...[
+                  const SizedBox(height: AppTokens.space8),
+                  Text(
+                    localizations.chargeAmountLine(chargeAmount!),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -349,12 +372,18 @@ class _LinkedCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.statusLabel,
+    this.linkLabel,
+    this.showChevron = false,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final String? statusLabel;
+  final String? linkLabel;
+  final bool showChevron;
 
   @override
   Widget build(BuildContext context) {
@@ -386,9 +415,20 @@ class _LinkedCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleMedium,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                          if (statusLabel != null) ...[
+                            const SizedBox(width: AppTokens.space8),
+                            _CompletedChip(label: statusLabel!),
+                          ],
+                        ],
                       ),
                       const SizedBox(height: AppTokens.space4),
                       Text(
@@ -397,15 +437,65 @@ class _LinkedCard extends StatelessWidget {
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
+                      if (linkLabel != null) ...[
+                        const SizedBox(height: AppTokens.space8),
+                        Text(
+                          linkLabel!,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                decoration: TextDecoration.underline,
+                              ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
-                const SizedBox(width: AppTokens.space8),
-                const Icon(Icons.chevron_right_rounded),
+                if (showChevron) ...[
+                  const SizedBox(width: AppTokens.space8),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CompletedChip extends StatelessWidget {
+  const _CompletedChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF79DDB6)
+        : AppTokens.accepted;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space8,
+        vertical: AppTokens.space4,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.circle, size: 8, color: color),
+          const SizedBox(width: AppTokens.space4),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

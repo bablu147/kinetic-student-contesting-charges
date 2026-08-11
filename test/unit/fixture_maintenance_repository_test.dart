@@ -77,7 +77,7 @@ void main() {
         );
 
         final snapshot = await repository.load();
-        final stored = await store.read('charge-001');
+        final stored = store.actionFor('charge-001');
 
         expect(
           snapshot.findChargeById('charge-001')?.status,
@@ -124,7 +124,7 @@ void main() {
         );
         await Future<void>.delayed(Duration.zero);
 
-        final stored = await store.read('charge-001');
+        final stored = store.actionFor('charge-001');
         expect(stored?.status, ChargeStatus.accepted);
         expect(stored?.transitionSource, TransitionSource.deadline);
         expect(stored?.transitionedAt, scenario.value);
@@ -156,7 +156,7 @@ void main() {
 
       expect(updated.status, ChargeStatus.contested);
       expect(
-        (await store.read('charge-001'))?.reason,
+        store.actionFor('charge-001')?.reason,
         'The wardrobe was damaged before my arrival.',
       );
       expect(
@@ -223,7 +223,7 @@ void main() {
           repository.acceptCharge('charge-001'),
           throwsA(isA<SimulatedNetworkFailure>()),
         );
-        expect(await store.read('charge-001'), isNull);
+        expect(store.actionFor('charge-001'), isNull);
 
         final accepted = await repository.acceptCharge('charge-001');
         expect(accepted.status, ChargeStatus.accepted);
@@ -369,11 +369,9 @@ final class MemoryChargeActionStore implements ChargeActionStore {
       Map.unmodifiable(_actions);
 
   @override
-  Future<PersistedChargeAction?> read(String chargeId) async =>
-      _actions[chargeId];
-
-  @override
   Future<void> write(PersistedChargeAction action) async {
     _actions[action.chargeId] = action;
   }
+
+  PersistedChargeAction? actionFor(String chargeId) => _actions[chargeId];
 }

@@ -35,20 +35,15 @@ abstract class ContestChargeState with _$ContestChargeState {
 
   bool get canSubmit =>
       loadStatus == ContestChargeLoadStatus.eligible &&
-      reason.trim().length >= ContestReasonValidator.minimumLength &&
+      const ContestReasonValidator().isValid(reason) &&
       status != SubmissionStatus.submitting &&
       status != SubmissionStatus.success;
-
-  bool get isOptimisticallyContested =>
-      status == SubmissionStatus.submitting &&
-      charge?.status == ChargeStatus.contested;
 }
 
 final class ContestChargeCubit extends Cubit<ContestChargeState> {
   ContestChargeCubit(
     this._repository, {
     required this.chargeId,
-    this.validator = const ContestReasonValidator(),
     AnalyticsService? analytics,
     this.clock = const SystemClock(),
   }) : _analytics = analytics ?? const NoopAnalyticsService(),
@@ -57,7 +52,6 @@ final class ContestChargeCubit extends Cubit<ContestChargeState> {
   final MaintenanceRepository _repository;
   final AnalyticsService _analytics;
   final AppClock clock;
-  final ContestReasonValidator validator;
   final String chargeId;
 
   Future<void> load() async {
@@ -122,7 +116,7 @@ final class ContestChargeCubit extends Cubit<ContestChargeState> {
   }
 
   Future<void> submit() async {
-    if (!validator.isValid(state.reason) || !state.canSubmit) return;
+    if (!state.canSubmit) return;
     final original = state.charge!;
     final trimmedReason = state.reason.trim();
     if (state.status == SubmissionStatus.failure) {
@@ -177,22 +171,15 @@ final class ContestChargeCubit extends Cubit<ContestChargeState> {
     }
   }
 
-  Future<void> _track(
-    AnalyticsEventType type, {
-    required String? bookingId,
-  }) async {
-    try {
-      await _analytics.track(
-        AnalyticsEvent(
-          type: type,
-          chargeId: chargeId,
-          bookingId: bookingId,
-          occurredAt: clock.now(),
-          sourceRoute: '/charges/$chargeId/contest',
-        ),
-      );
-    } on Object {
-      // Analytics must never interrupt a charge decision.
-    }
+  Future<void> _track(AnalyticsEventType type, {required String? bookingId}) {
+    return _analytics.trackSafely(
+      AnalyticsEvent(
+        type: type,
+        chargeId: chargeId,
+        bookingId: bookingId,
+        occurredAt: clock.now(),
+        sourceRoute: '/charges/$chargeId/contest',
+      ),
+    );
   }
 }

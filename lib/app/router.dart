@@ -9,6 +9,7 @@ import 'package:kinetic_charges/features/maintenance/presentation/screens/charge
 import 'package:kinetic_charges/features/maintenance/presentation/screens/contest_charge_screen.dart';
 import 'package:kinetic_charges/features/maintenance/presentation/screens/inspection_screen.dart';
 import 'package:kinetic_charges/features/maintenance/presentation/screens/maintenance_hub_screen.dart';
+import 'package:kinetic_charges/features/maintenance/presentation/screens/not_found_screen.dart';
 
 GoRouter createAppRouter({
   required MaintenanceRepository repository,
@@ -18,6 +19,8 @@ GoRouter createAppRouter({
 }) {
   return GoRouter(
     initialLocation: initialLocation,
+    errorBuilder: (context, state) =>
+        const NotFoundScreen(kind: NotFoundKind.route),
     routes: [
       GoRoute(
         path: '/maintenance',
