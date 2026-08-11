@@ -181,7 +181,7 @@ void main() {
       );
     });
 
-    test('throws a typed failure for an unknown charge', () async {
+    test('throws ChargeNotFoundFailure for an unknown charge', () async {
       final repository = buildRepository();
       await repository.load();
 
@@ -197,20 +197,17 @@ void main() {
       );
     });
 
-    test(
-      'uses configured latency without coupling tests to real time',
-      () async {
-        final recordedDelays = <Duration>[];
-        final repository = buildRepository(
-          latency: const Duration(milliseconds: 450),
-          delay: (duration) async => recordedDelays.add(duration),
-        );
+    test('applies the configured latency', () async {
+      final recordedDelays = <Duration>[];
+      final repository = buildRepository(
+        latency: const Duration(milliseconds: 450),
+        delay: (duration) async => recordedDelays.add(duration),
+      );
 
-        await repository.load();
+      await repository.load();
 
-        expect(recordedDelays, [const Duration(milliseconds: 450)]);
-      },
-    );
+      expect(recordedDelays, [const Duration(milliseconds: 450)]);
+    });
 
     test(
       'fails one configured command without changing persisted state',

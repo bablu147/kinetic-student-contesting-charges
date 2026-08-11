@@ -9,7 +9,7 @@ import '../helpers/fake_maintenance_repository.dart';
 
 void main() {
   group('InMemoryAnalyticsService', () {
-    test('records typed events through an immutable view', () async {
+    test('records events and exposes a read-only list', () async {
       final analytics = InMemoryAnalyticsService();
       final event = AnalyticsEvent(
         type: AnalyticsEventType.chargeViewed,
@@ -26,7 +26,7 @@ void main() {
     });
 
     test(
-      'tracks charge viewed then accepted with deterministic metadata',
+      'records viewed and accepted events with route and timestamp',
       () async {
         final analytics = InMemoryAnalyticsService();
         final repository = FakeMaintenanceRepository();
