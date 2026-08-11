@@ -72,8 +72,7 @@ final class SharedPreferencesChargeActionStore implements ChargeActionStore {
         );
         actions[action.chargeId] = action;
       } on Object {
-        // An unreadable or future-version entry must not break loading; the
-        // charge simply falls back to its seeded state.
+        // Unreadable or future-version entry: fall back to the seeded state.
       }
     }
     return Map.unmodifiable(actions);

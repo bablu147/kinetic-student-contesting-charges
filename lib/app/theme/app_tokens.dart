@@ -7,8 +7,8 @@ abstract final class AppTokens {
   static const Color canvasDark = Color(0xFF10141C);
   static const Color cardDark = Color(0xFF1C2430);
   static const Color outstanding = Color(0xFFB3261E);
-  static const Color accepted = Color(0xFF087F5B);
-  static const Color contested = Color(0xFF9A6700);
+  static const Color accepted = Color(0xFF077050);
+  static const Color contested = Color(0xFF8A5C00);
 
   static const double space4 = 4;
   static const double space8 = 8;

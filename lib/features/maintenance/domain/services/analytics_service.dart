@@ -27,8 +27,7 @@ abstract interface class AnalyticsService {
 }
 
 extension SafeAnalytics on AnalyticsService {
-  /// Tracking failures are swallowed: analytics must never interrupt a
-  /// charge decision or block evidence review.
+  /// Swallows tracking failures so analytics can never break a user flow.
   Future<void> trackSafely(AnalyticsEvent event) async {
     try {
       await track(event);

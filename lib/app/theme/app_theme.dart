@@ -7,7 +7,7 @@ abstract final class AppTheme {
       seedColor: AppTokens.navy,
       brightness: Brightness.light,
       surface: AppTokens.canvasLight,
-    );
+    ).copyWith(primary: AppTokens.navy, onPrimary: Colors.white);
     return _build(scheme);
   }
 
