@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
 
 jobs:
@@ -17,6 +17,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.44.5
           channel: stable
           cache: true
           pub-cache: true
@@ -43,8 +44,10 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
-      - name: Run unit, widget, golden, and browser integration tests
+      - name: Run unit, widget, and browser integration tests
         run: xvfb-run -a ./tool/test_all.sh
+        env:
+          SKIP_GOLDENS: '1'
 
       - name: Build Web release
         run: flutter build web --release
@@ -52,7 +55,7 @@ jobs:
       - name: Build Android debug APK
         run: flutter build apk --debug
 
-      - name: Upload coverage and Web build
+      - name: Upload coverage, Web build, and APK
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -60,3 +63,28 @@ jobs:
           path: |
             coverage/lcov.info
             build/web
+            build/app/outputs/flutter-apk/app-debug.apk
+
+  goldens:
+    # Golden images are rendered on macOS; running them on the same OS keeps
+    # the comparison pixel-exact instead of relying on a diff tolerance.
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.5
+          channel: stable
+          cache: true
+          pub-cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run golden tests
+        run: flutter test --tags golden test/golden

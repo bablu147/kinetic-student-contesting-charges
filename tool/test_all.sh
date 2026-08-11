@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-flutter test --coverage test
+# Golden images are pixel-exact only on macOS, where they were rendered.
+# CI sets SKIP_GOLDENS=1 on Linux and runs them in a separate macOS job.
+test_args=(--coverage)
+if [[ "${SKIP_GOLDENS:-0}" == "1" ]]; then
+  test_args+=(--exclude-tags golden)
+fi
+flutter test "${test_args[@]}" test
 
 kinetic_driver_pid=''
 if ! curl --silent --fail http://localhost:4444/status >/dev/null; then
