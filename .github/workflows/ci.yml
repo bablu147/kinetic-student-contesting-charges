@@ -22,23 +22,11 @@ jobs:
           cache: true
           pub-cache: true
 
-      - name: Set up compatible Chrome and ChromeDriver
-        id: chrome
-        uses: browser-actions/setup-chrome@v2
-        with:
-          install-chromedriver: true
-          install-dependencies: true
-
-      - name: Add browser tools to the environment
-        shell: bash
-        run: |
-          echo "CHROME_EXECUTABLE=${{ steps.chrome.outputs.chrome-path }}" >> "$GITHUB_ENV"
-          echo "$(dirname '${{ steps.chrome.outputs.chromedriver-path }}')" >> "$GITHUB_PATH"
-
-      - name: Allow Chrome's sandbox on Ubuntu 24 runners
-        # Ubuntu 23.10+ blocks unprivileged user namespaces via AppArmor,
-        # which stops the downloaded Chrome from launching at all.
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Point Flutter at the runner's Chrome
+        # The runner image ships Google Chrome and a matching ChromeDriver on
+        # PATH; installing a second Chrome invites a driver/browser version
+        # mismatch, so use the preinstalled pair.
+        run: echo "CHROME_EXECUTABLE=$(which google-chrome)" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: flutter pub get
