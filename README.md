@@ -1,8 +1,8 @@
 # Kinetic Student — Contesting Charges
 
-A production-minded Flutter take-home implementation by Bablu Gupta. It turns the supplied charge-contesting brief into a responsive Maintenance Hub, inspection report, charge review, and contest workflow for Web and Android.
+My implementation of the Kinetic "Contesting Charges" take-home task: a Flutter app where a student reviews a maintenance charge raised against their booking, checks the inspection evidence behind it, and either accepts or contests it. It runs on Web and Android against a seeded mock backend, with decisions persisted across restarts.
 
-The important product rule is explicit: an outstanding charge can be accepted or contested during its 30-day grace period; at the exact deadline, an untouched charge is automatically accepted.
+The core product rule: an outstanding charge can be accepted or contested during its grace period (30 days by default, configurable per charge); at the deadline, an untouched charge is accepted automatically.
 
 <p align="center">
   <img src="docs/images/maintenance_hub_desktop.jpg" width="720" alt="Maintenance Hub desktop layout">
@@ -12,7 +12,7 @@ The important product rule is explicit: an outstanding charge can be accepted or
   <img src="docs/images/maintenance_hub_mobile.jpg" width="280" alt="Maintenance Hub mobile layout">
 </p>
 
-## One-minute quick start
+## Quick start
 
 Prerequisites: Flutter 3.44 or newer and a Chrome or Android target.
 
@@ -21,7 +21,7 @@ flutter pub get
 flutter run -d chrome
 ```
 
-The demo opens at `/maintenance`. Select the outstanding Wardrobe charge, inspect its evidence, then choose **Accept** or **Contest**. A contest reason must contain 10–500 non-whitespace characters.
+The app opens on the Maintenance Hub. Open the outstanding Wardrobe charge from the banner or the charge card, review the evidence, then Accept or Contest. A contest reason needs at least 10 characters after trimming (the field caps input at 500).
 
 For Android:
 
@@ -30,16 +30,24 @@ flutter devices
 flutter run -d <android-device-id>
 ```
 
-Release/build commands:
+Release builds:
 
 ```bash
 flutter build web --release
 flutter build apk --debug
 ```
 
+The mock backend can be tuned from the command line, which is handy for demoing loading and failure states:
+
+```bash
+flutter run -d chrome --dart-define=MOCK_LATENCY_MS=1500 --dart-define=SIMULATE_COMMAND_FAILURE=true
+```
+
+`SIMULATE_COMMAND_FAILURE` makes the first accept/contest command fail so the retry flow can be exercised end to end.
+
 ## Architecture
 
-The project uses a feature-first layered architecture. It keeps business rules independent of Flutter while avoiding ceremony that would be disproportionate for a focused take-home.
+Feature-first layers, with the dependency arrows pointing at the domain:
 
 ```mermaid
 flowchart TD
@@ -50,94 +58,82 @@ flowchart TD
   M --> X
 ```
 
-- `presentation`: responsive Material UI, routing surfaces, accessibility semantics, and localization lookups.
-- `application`: `MaintenanceBloc`, `ChargeCubit`, and `ContestChargeCubit`; each owns one user workflow and exposes explicit loading, success, and failure states.
-- `domain`: immutable Freezed entities, repository interfaces, deadline transitions, and contest validation. It has no Flutter UI dependency.
-- `data`: JSON fixtures, DTO mapping, repository implementation, local action persistence, and an analytics boundary.
-- `main.dart`: the composition root that wires concrete data services to the application.
+- `presentation` — responsive Material UI, routing surfaces, accessibility semantics, localized strings.
+- `application` — `MaintenanceBloc`, `ChargeCubit`, `ContestChargeCubit`. Each owns one workflow with explicit loading, success, and failure states.
+- `domain` — immutable Freezed entities, repository interfaces, the charge lifecycle rules, and contest validation. No Flutter dependency.
+- `data` — JSON fixture loading, DTO mapping, the repository implementation, SharedPreferences persistence, and an in-memory analytics sink.
+- `main.dart` / `app.dart` — the composition root that wires concrete services together.
 
-The dependency direction is deliberate: presentation depends on application, application depends on domain, and data implements domain contracts. That gives the interview-sized app clean seams for unit tests and a future API-backed repository without splitting it into unnecessary packages.
+I chose `flutter_bloc` because it is what I use in production: the hub is a `Bloc` (it reacts to repository snapshots over time, and events make that traceable), while the charge and contest flows are `Cubit`s (simple command/response state with no event ceremony). `bloc_test` keeps the state machines directly testable. Riverpod or Provider would also have worked; the deciding factor was familiarity and the testing story, not a belief that Bloc is the only right answer.
+
+Navigation is centralised in `go_router`. `/charges/:id` and `/charges/:id/contest` are directly addressable on web (deep links survive a refresh), unknown ids get a not-found screen, and an ineligible contest URL redirects back to the charge.
 
 ## Charge lifecycle
 
-| Current status | Trigger | Result | Visible in demo |
-|---|---|---|---|
-| Outstanding | Student accepts | Accepted, student timestamp recorded | Open |
-| Outstanding | Student submits a valid reason | Contested, reason and timestamp recorded | Open |
-| Outstanding | Clock reaches the exact 30-day deadline | Accepted, deadline source recorded | Open |
-| Accepted or Contested | Any repeated action | Rejected by the domain service | Open, read-only |
-| Resolved and paid | Operator fixture | Terminal historical record | History |
+| Current status | Trigger | Result |
+|---|---|---|
+| Outstanding | Student accepts | Accepted, student timestamp recorded |
+| Outstanding | Student submits a valid reason | Contested, reason and timestamp recorded |
+| Outstanding | Clock reaches the deadline | Accepted automatically, deadline source recorded |
+| Accepted or Contested | Any repeated action | Rejected by the domain service |
+| Resolved / Paid | Operator fixture | Terminal record, History only |
 
-`ChargeLifecycleService` owns these transitions. Deadline evaluation is deterministic and clock-injected, so edge cases just before, at, and after the deadline are directly unit tested.
+`ChargeLifecycleService` owns these transitions as pure functions with an injected clock, so the edge cases just before, at, and after the deadline are unit tested directly. The deadline is `raisedAt + gracePeriodDays` (default 30) per charge.
+
+Tab placement follows section 4.5 of the brief: the History tab lists every charge that is no longer outstanding, most recent decision first, including the contest reason. The appendix screenshots also show an accepted charge still sitting on the Open hub with its payment banner, so decided-but-unresolved charges stay visible in Open too until they are resolved.
 
 ## Data and persistence
 
-The supplied scenario is represented by `assets/fixtures/maintenance.json`. The repository maps that fixture into typed domain objects and overlays student decisions as versioned JSON payloads stored with `SharedPreferences` under `charge_action_<id>` keys.
+Seed data lives in `assets/fixtures/maintenance.json`. The repository maps it into typed domain entities and overlays the student's decisions, which are stored through `SharedPreferences` as small versioned JSON payloads under `charge_action_<id>` keys. Decisions survive an app or browser restart; unreadable or future-version payloads are skipped so a bad entry can never break loading. The fixture itself stays immutable, which keeps the demo repeatable and leaves one clear seam for a real backend.
 
-This means an accepted or contested decision survives app and browser restarts. The fixture remains immutable, which keeps the demo repeatable and leaves a clear replacement seam for an HTTP or database repository.
+In production I would replace `FixtureMaintenanceRepository` with a Dio-based implementation at the same interface — interceptors for auth and retry, DTO mapping as here — without touching the UI or application layers.
 
-## Responsive and accessible behavior
+## Responsive and accessible behaviour
 
-- Mobile uses a single-column flow with scroll-safe evidence and actions.
-- Tablet expands cards while keeping touch targets and line lengths comfortable.
-- Desktop uses a bounded two-column layout rather than stretching content edge to edge.
-- Light and dark system themes share semantic color tokens.
-- Keyboard activation is supported for navigation and decision actions on Web.
-- Important controls have descriptive semantics, status changes use live regions, evidence has numbered labels, and decorative imagery is excluded from screen readers.
-- All user-facing strings are routed through Flutter localization resources; English is the implemented locale.
-
-The final visual QA covered 360×800, 768×1024, and 1440×1000 viewports, keyboard navigation, deep-link refresh, dark mode, and browser console errors.
+- Single column on mobile, bounded two-column layout on desktop; checked at 360×800, 768×1024, and 1440×1000 with no horizontal scrolling.
+- Light and dark themes share one set of colour tokens; the app follows the system theme.
+- Keyboard: the web flow is fully navigable, the evidence viewer supports arrow keys and Escape, and tapping a thumbnail opens a full-screen viewer with pinch zoom on touch and double-click zoom with a mouse.
+- Screen readers get descriptive labels on interactive elements, live regions for status changes, and numbered evidence images; decorative imagery is excluded.
+- Performance: const constructors throughout, lazily built lists, WebP assets, and money handled as integer minor units.
+- All user-facing strings live in `lib/l10n/app_en.arb`; English is the implemented locale.
 
 ## Tests and CI
 
-Run unit, application, widget, and golden tests with coverage:
+Run the unit, application, widget, and golden suites with coverage:
 
 ```bash
 flutter test --coverage test
 ```
 
-Run the complete local suite, including the real-Chrome flows:
+Run everything, including the real-Chrome integration flows:
 
 ```bash
 ./tool/test_all.sh
 ```
 
-The browser suite requires a ChromeDriver compatible with the installed Chrome and available on `PATH`. The script starts it on port 4444 when needed. Flutter Web integration tests run in release mode to avoid local DWDS/Chrome debug-protocol incompatibilities.
+The browser suite needs a ChromeDriver matching the installed Chrome on `PATH`; the script starts it on port 4444 if it isn't already running. Web integration tests run in release mode to avoid DWDS debug-protocol issues.
 
 | Layer | What is verified |
 |---|---|
-| Domain | Deadline boundaries, legal transitions, validation, and immutability |
-| Data | Fixture mapping, persistence overlay, analytics events, and failures |
-| Application | Loading, retry, accept, contest, and failure state transitions |
-| Widgets | Hub, inspection, charge, contest, router, accessibility, and responsive layouts |
-| Goldens | Mobile, desktop, and dark status components |
-| Browser integration | Contest plus restart persistence, and accept flow in real Chrome |
+| Domain | Deadline boundaries, legal and illegal transitions, reason validation |
+| Data | Fixture mapping, persistence overlay, corrupt-payload handling, analytics events |
+| Application | Loading, retry, accept, contest, and failure transitions |
+| Widgets | Hub, inspection, charge, contest, router, semantics, responsive layouts |
+| Goldens | Banner and charge card variants — mobile, desktop, and dark |
+| Browser integration | Contest flow with restart persistence, and the accept flow, in real Chrome |
 
-GitHub Actions enforces formatting, static analysis, the full test suite, Web release build, and Android debug APK build. Local verification runs the automated unit/widget/golden checks plus two browser journeys.
+GitHub Actions runs formatting, analysis, the test suite, a Web release build, and an Android debug APK on every push, and uploads the web build and APK as artifacts. Golden tests run in a separate macOS job because the reference images are rendered on macOS; comparing on the same OS keeps them pixel-exact instead of hiding differences behind a diff tolerance.
 
-## Brief interpretations
+## Interpretations and trade-offs
 
-- The brief names Open and History tabs but does not completely specify where Accepted and Contested records belong. This implementation keeps Outstanding, Accepted, and Contested in **Open** because they still require operational follow-up; only the terminal Resolved/Paid state appears in **History**.
-- “30 days” is implemented as `raisedAt + 30 days`. At that exact instant—not after the next calendar day—the charge becomes accepted.
-- Accept and Contest are intentionally irreversible in the client. A real product should require an authenticated server command and return an authoritative status.
-- The historical fixture represents operator-resolved records. Operator resolution/payment controls are outside this student-facing brief.
-- “Raise Task” and the other bottom-navigation areas are visible for information architecture continuity, but show a scoped-demo message instead of inventing workflows not requested by the brief.
+- The accepted banner's **Pay** action explains that payment sits outside this module, as do "Raise Task", the inventory report, and the other bottom-navigation areas. They render as the mock shows but lead to a scoped-demo notice rather than invented workflows.
+- Accept and Contest are deliberately irreversible in this client. A real product would treat the server as the authority: authenticated commands, idempotency, and an audit trail.
+- The hub has no back control because it is the app's root route; the inner screens all have one.
+- Booking dates render in the locale format (`Sep 1, 2026`) rather than the mock's `MM/DD/YYYY`, which I consider a small readability improvement for a UK product.
+- Local persistence demonstrates restart behaviour; it is not authoritative financial storage.
+- Analytics go to an injected in-memory sink; a production adapter would add consent handling, batching, and a real provider.
+- Web and Android are the delivered targets. The Dart code is platform-neutral, but I have not included or tested an iOS runner in this submission.
 
-## Trade-offs and production next steps
+## Tools
 
-- The app is offline-first demo code: there is no authentication, backend API, payment provider, or cross-device synchronization.
-- Local persistence is appropriate for demonstrating restart behavior, not authoritative financial state. Production transitions need server-side idempotency, audit history, authorization, and conflict handling.
-- Analytics are represented by an injected in-memory boundary; a production adapter would add consent, batching, and a real provider.
-- English is the only translated locale even though the localization seam is established.
-- Web and Android runners are delivered and verified. The Flutter feature code is platform-neutral, but an iOS host runner/signing build is not included in this submission.
-- A backend-connected version should add API contract tests, visual regression review in CI, and device-level accessibility checks with TalkBack and VoiceOver.
-
-## AI-assisted engineering, human-owned decisions
-
-Codex was used openly as an engineering accelerator for requirement mapping, design alternatives, bounded implementation, test scaffolding, debugging support, and QA. Bablu Gupta retained ownership of the product interpretation, layered architecture, charge-lifecycle invariants, review decisions, and final verification.
-
-The safety-critical charge workflow is deterministic Dart: no AI model runs inside the app or decides whether a charge is accepted or contested. Legal transitions, deadline handling, validation, and typed failures live in the domain layer and are checked by unit, widget, golden, and browser evidence. A manual physical-device launch was also observed during the session; it is not a durable CI artifact.
-
-The optional [AI-assisted engineering evidence](docs/ai-assisted-engineering.md) records the collaboration contract, human decisions, safety case, limitations, original image prompts, and clearly labelled estimates of time and token use. Exact historical token metering was unavailable, so the document avoids false precision.
-
-For the interview presentation, use the focused three-minute script in [`docs/walkthrough.md`](docs/walkthrough.md).
+I used AI coding assistants (OpenAI Codex and Anthropic Claude Code) while building this — mostly for scaffolding, test boilerplate, and debugging — alongside the usual IDE tooling. The architecture, the lifecycle rules, the brief interpretations above, and the final review of every change are mine, and I'm happy to walk through or modify any part of the code. No AI runs inside the app; the charge lifecycle is deterministic Dart covered by the test suite. The three demo images (the property header and the two wardrobe photos) are AI-generated originals rather than photographs.
