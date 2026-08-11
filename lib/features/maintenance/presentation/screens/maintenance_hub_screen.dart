@@ -120,9 +120,11 @@ class _HubContent extends StatelessWidget {
                   if (state.selectedTab == MaintenanceTab.open) ...[
                     if (activeCharges.isNotEmpty) ...[
                       StatusBanner(
-                        charge: activeCharges.first,
-                        onAction: () =>
-                            _onBannerAction(context, activeCharges.first),
+                        charge: _bannerCharge(activeCharges),
+                        onAction: () => _onBannerAction(
+                          context,
+                          _bannerCharge(activeCharges),
+                        ),
                       ),
                       const SizedBox(height: AppTokens.space24),
                     ],
@@ -222,8 +224,9 @@ class _OpenRightColumn extends StatelessWidget {
       children: [
         if (activeCharges.isNotEmpty) ...[
           StatusBanner(
-            charge: activeCharges.first,
-            onAction: () => _onBannerAction(context, activeCharges.first),
+            charge: _bannerCharge(activeCharges),
+            onAction: () =>
+                _onBannerAction(context, _bannerCharge(activeCharges)),
           ),
           const SizedBox(height: AppTokens.space24),
         ],
@@ -430,6 +433,15 @@ class _Section extends StatelessWidget {
 
 void _openCharge(BuildContext context, Charge charge) {
   context.go('/charges/${charge.id}');
+}
+
+/// An outstanding charge always wins the banner slot, whatever its position,
+/// so a decided charge can never hide a pending deadline.
+Charge _bannerCharge(List<Charge> activeCharges) {
+  for (final charge in activeCharges) {
+    if (charge.status == ChargeStatus.outstanding) return charge;
+  }
+  return activeCharges.first;
 }
 
 void _onBannerAction(BuildContext context, Charge charge) {

@@ -92,6 +92,41 @@ void main() {
     );
   });
 
+  testWidgets('banner prefers an outstanding charge over a decided one', (
+    tester,
+  ) async {
+    final base = buildTestSnapshot();
+    final decided = base
+        .findChargeById('charge-001')!
+        .copyWith(
+          status: ChargeStatus.accepted,
+          transitionedAt: DateTime.utc(2026, 8, 10),
+          transitionSource: TransitionSource.student,
+        );
+    final outstanding = decided.copyWith(
+      id: 'charge-004',
+      item: 'Desk',
+      status: ChargeStatus.outstanding,
+      transitionedAt: null,
+      transitionSource: null,
+    );
+    final repository = FakeMaintenanceRepository(
+      snapshot: base.copyWith(
+        charges: [decided, outstanding, base.charges.last],
+      ),
+    );
+    addTearDown(repository.dispose);
+
+    await tester.pumpWidget(buildTestApp(repository: repository));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Please review and pay this by'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(TextButton, 'View'), findsOneWidget);
+  });
+
   testWidgets('switches booking and shows resolved charges in History', (
     tester,
   ) async {
