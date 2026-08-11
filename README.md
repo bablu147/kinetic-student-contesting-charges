@@ -30,7 +30,7 @@ flutter devices
 flutter run -d <android-device-id>
 ```
 
-Release builds:
+Builds (the APK is a debug build; there is no release signing config in this submission):
 
 ```bash
 flutter build web --release
@@ -66,7 +66,7 @@ flowchart TD
 
 I chose `flutter_bloc` because it is what I use in production: the hub is a `Bloc` (it reacts to repository snapshots over time, and events make that traceable), while the charge and contest flows are `Cubit`s (simple command/response state with no event ceremony). `bloc_test` keeps the state machines directly testable. Riverpod or Provider would also have worked; the deciding factor was familiarity and the testing story, not a belief that Bloc is the only right answer.
 
-Navigation is centralised in `go_router`. `/charges/:id` and `/charges/:id/contest` are directly addressable on web (deep links survive a refresh), unknown ids get a not-found screen, and an ineligible contest URL redirects back to the charge.
+Navigation is centralised in `go_router`. `/charges/:id` and `/charges/:id/contest` are directly addressable on web (deep links survive a refresh), unknown ids get a not-found screen, and the contest screen sends ineligible URLs back to the charge.
 
 ## Charge lifecycle
 
@@ -78,7 +78,7 @@ Navigation is centralised in `go_router`. `/charges/:id` and `/charges/:id/conte
 | Accepted or Contested | Any repeated action | Rejected by the domain service |
 | Resolved / Paid | Operator fixture | Terminal record, History only |
 
-`ChargeLifecycleService` owns these transitions as pure functions with an injected clock, so the edge cases just before, at, and after the deadline are unit tested directly. The deadline is `raisedAt + gracePeriodDays` (default 30) per charge.
+`ChargeLifecycleService` owns these transitions as pure functions taking explicit timestamps, with the clock injected at the composition root, so the edge cases just before, at, and after the deadline are unit tested directly. The deadline is `raisedAt + gracePeriodDays` (default 30) per charge.
 
 Tab placement follows section 4.5 of the brief: the History tab lists every charge that is no longer outstanding, most recent decision first, including the contest reason. The appendix screenshots also show an accepted charge still sitting on the Open hub with its payment banner, so decided-but-unresolved charges stay visible in Open too until they are resolved.
 
@@ -90,11 +90,11 @@ In production I would replace `FixtureMaintenanceRepository` with a Dio-based im
 
 ## Responsive and accessible behaviour
 
-- Single column on mobile, bounded two-column layout on desktop; checked at 360×800, 768×1024, and 1440×1000 with no horizontal scrolling.
+- Single column on mobile, bounded two-column layout on desktop; widget tests pin the 360×800 and 1440×1000 layouts, and I checked tablet widths by hand.
 - Light and dark themes share one set of colour tokens; the app follows the system theme.
 - Keyboard: the web flow is fully navigable, the evidence viewer supports arrow keys and Escape, and tapping a thumbnail opens a full-screen viewer with pinch zoom on touch and double-click zoom with a mouse.
 - Screen readers get descriptive labels on interactive elements, live regions for status changes, and numbered evidence images; decorative imagery is excluded.
-- Performance: const constructors throughout, lazily built lists, WebP assets, and money handled as integer minor units.
+- Performance: const constructors, a lazily built evidence rail, and WebP assets. Money is handled as integer minor units.
 - All user-facing strings live in `lib/l10n/app_en.arb`; English is the implemented locale.
 
 ## Tests and CI
@@ -122,7 +122,7 @@ The browser suite needs a ChromeDriver matching the installed Chrome on `PATH`; 
 | Goldens | Banner and charge card variants — mobile, desktop, and dark |
 | Browser integration | Contest flow with restart persistence, and the accept flow, in real Chrome |
 
-GitHub Actions runs formatting, analysis, the test suite, a Web release build, and an Android debug APK on every push, and uploads the web build and APK as artifacts. Golden tests run in a separate macOS job because the reference images are rendered on macOS; comparing on the same OS keeps them pixel-exact instead of hiding differences behind a diff tolerance.
+GitHub Actions runs formatting, analysis, the test suite, a Web release build, and an Android debug APK on pushes to main and on pull requests, and uploads the web build and APK as artifacts. Golden tests run in a separate macOS job, the OS the reference images were rendered on.
 
 ## Interpretations and trade-offs
 
@@ -136,4 +136,4 @@ GitHub Actions runs formatting, analysis, the test suite, a Web release build, a
 
 ## Tools
 
-I used AI coding assistants (OpenAI Codex and Anthropic Claude Code) while building this — mostly for scaffolding, test boilerplate, and debugging — alongside the usual IDE tooling. The architecture, the lifecycle rules, the brief interpretations above, and the final review of every change are mine, and I'm happy to walk through or modify any part of the code. No AI runs inside the app; the charge lifecycle is deterministic Dart covered by the test suite. The three demo images (the property header and the two wardrobe photos) are AI-generated originals rather than photographs.
+I used AI coding assistants (OpenAI Codex and Anthropic Claude Code) while building this, mostly for scaffolding, test boilerplate, and debugging. The design decisions and the final review of every change are mine, and I'm happy to walk through or modify any part of the code. The three demo images (the property header and the two wardrobe photos) are AI-generated rather than photographs.
